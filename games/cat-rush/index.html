@@ -168,7 +168,7 @@
       const ctx = canvas.getContext('2d');
       const VW = 420, VH = 746; // Exact 9:16 virtual canvas
       const TRACK_L = 30, TRACK_R = 390, TRACK_W = 360;
-      const PLAYER_Y = 596;
+      const PLAYER_Y = 546;
       const MAX_VISUAL_CATS = 220;
 
       let cssW = 390, cssH = 844, dpr = 1, viewScale = 1, offX = 0, offY = 0;
@@ -210,13 +210,25 @@
         { name: '👑 猫神统帅',   score: 9500 }
       ];
 
-      // Pre-computed golden-angle spiral swarm offsets for up to 220 visual cats
+      // Pre-computed trailing fan/pack formation behind leaders so even 10 cats look like a lively pack!
       const SWARM_SLOTS = [];
       for (let i = 0; i < MAX_VISUAL_CATS; i++) {
-        const ang = i * 2.3999632;
-        const rad = i === 0 ? 0 : Math.sqrt(i) * 6.4;
-        const coat = ['tux', 'orange', 'blue', 'calico', 'cream'][i % 5];
-        SWARM_SLOTS.push({ dx: Math.cos(ang) * rad, dy: Math.sin(ang) * rad * 0.62, coat, ph: i * 0.7 });
+        if (i < 2) {
+          SWARM_SLOTS.push({ dx: 0, dy: 0, coat: 'tux', ph: i });
+        } else {
+          const k = i - 2; // 0..217 follower index
+          const row = Math.floor(Math.sqrt(k * 1.45));
+          const inRow = k - Math.floor((row * row) / 1.45);
+          const rowCap = Math.max(3, Math.floor(3 + row * 1.6));
+          const spread = Math.min(118, 26 + row * 12);
+          const frac = rowCap <= 1 ? 0 : ((inRow % rowCap) / (rowCap - 1) - 0.5) * 2;
+          const jitterX = Math.sin(i * 12.7) * 5;
+          const jitterY = Math.cos(i * 7.3) * 4;
+          const dx = frac * spread + jitterX;
+          const dy = 24 + row * 15 + jitterY;
+          const coat = ['orange', 'tux', 'blue', 'calico', 'cream'][i % 5];
+          SWARM_SLOTS.push({ dx, dy, coat, ph: i * 0.75 });
+        }
       }
 
       let state = 'start'; // start | playing | boss | victory | gameover
@@ -332,10 +344,10 @@
         shields = Math.max(shields, (shop.shield || 1) - 1);
         gateStreak = 0;
         trackElapsed = 0;
-        nextGateAt = 1.6;
+        nextGateAt = 1.4;
         gateIndex = 0;
-        nextObsAt = 3.0;
-        nextFishAt = 0.85;
+        nextObsAt = 6.8;
+        nextFishAt = 0.75;
         nextNpcAt = 7.2;
         speedBoostTimer = 0; jumpArcTimer = 0; puddingTimer = 0; screenShake = 0;
         gatePairs = []; obstacles = []; pickups = []; trackNpcs = []; attackers = [];
@@ -351,16 +363,23 @@
       function spawnGatePair() {
         gateIndex++;
         const scaleTier = 1 + stageIdx * 0.45;
-        // Craft exciting high-contrast decision pairs!
-        const patterns = [
-          [ { op: '+', val: Math.round(12 * scaleTier), kind: 'good' }, { op: 'x', val: 2, kind: 'good' } ],
-          [ { op: '-', val: Math.round(14 * scaleTier), kind: 'bad' },  { op: '+', val: Math.round(26 * scaleTier), kind: 'good' } ],
-          [ { op: '+', val: Math.round(18 * scaleTier), kind: 'good' }, { op: 'x', val: 3, kind: 'gold', narrow: true } ],
-          [ { op: '/', val: 2, kind: 'bad' },                           { op: '+', val: Math.round(22 * scaleTier), kind: 'good' } ],
-          [ { op: '+', val: Math.round(15 * scaleTier), kind: 'good' }, { op: '+', val: Math.round(30 * scaleTier), kind: 'good' } ],
-          [ { op: '-', val: Math.round(18 * scaleTier), kind: 'bad' },  { op: 'x', val: 2, kind: 'good' } ]
-        ];
-        const raw = patterns[(gateIndex + Math.floor(Math.random() * 2)) % patterns.length];
+        // Beginner warm-up guarantee: Gate #1 & #2 are ALWAYS positive on both sides!
+        let raw;
+        if (gateIndex === 1) {
+          raw = [ { op: '+', val: Math.round(12 * scaleTier), kind: 'good' }, { op: 'x', val: 2, kind: 'good' } ];
+        } else if (gateIndex === 2) {
+          raw = [ { op: '+', val: Math.round(16 * scaleTier), kind: 'good' }, { op: '+', val: Math.round(25 * scaleTier), kind: 'good' } ];
+        } else {
+          const patterns = [
+            [ { op: '+', val: Math.round(12 * scaleTier), kind: 'good' }, { op: 'x', val: 2, kind: 'good' } ],
+            [ { op: '-', val: Math.round(14 * scaleTier), kind: 'bad' },  { op: '+', val: Math.round(26 * scaleTier), kind: 'good' } ],
+            [ { op: '+', val: Math.round(18 * scaleTier), kind: 'good' }, { op: 'x', val: 3, kind: 'gold', narrow: true } ],
+            [ { op: '/', val: 2, kind: 'bad' },                           { op: '+', val: Math.round(22 * scaleTier), kind: 'good' } ],
+            [ { op: '+', val: Math.round(15 * scaleTier), kind: 'good' }, { op: '+', val: Math.round(30 * scaleTier), kind: 'good' } ],
+            [ { op: '-', val: Math.round(18 * scaleTier), kind: 'bad' },  { op: 'x', val: 2, kind: 'good' } ]
+          ];
+          raw = patterns[(gateIndex + Math.floor(Math.random() * 2)) % patterns.length];
+        }
         const flip = Math.random() < 0.5;
         const leftDef = flip ? raw[1] : raw[0];
         const rightDef = flip ? raw[0] : raw[1];
@@ -940,11 +959,13 @@
             ctx.beginPath(); ctx.arc(crowdX, baseY, 72 + Math.sin(tSec * 12) * 4, 0, Math.PI * 2); ctx.stroke();
           }
 
-          // Render swarm back-to-front
+          // Render swarm back-to-front (all followers clearly visible in trailing pack!)
           for (let i = drawN - 1; i >= 2; i--) {
             const sl = SWARM_SLOTS[i];
-            const bob = Math.abs(Math.sin(tSec * 15 + sl.ph)) * 4;
-            drawMiniCat(crowdX + sl.dx, baseY + sl.dy - bob, isMega && i < 18 ? 9.5 : 7.5, sl.coat, isMega && i < 24);
+            const bob = Math.abs(Math.sin(tSec * 15 + sl.ph)) * 5;
+            const catR = drawN <= 35 ? 11.5 : (isMega && i < 20 ? 11.5 : 9.2);
+            const cx = Math.max(TRACK_L + 12, Math.min(TRACK_R - 12, crowdX + sl.dx));
+            drawMiniCat(cx, baseY + sl.dy - bob, catR, sl.coat, isMega && i < 24);
           }
 
           // Real photo leaders: 小商 & 小夏 right at front!
