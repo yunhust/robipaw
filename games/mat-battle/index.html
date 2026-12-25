@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>小商小夏 · 垫上大作战</title>
   <link rel="icon" href="/favicon.svg" />
   <style>
@@ -92,6 +94,69 @@
     #game-canvas { touch-action: none; display: block; width: 100%; height: 100%; cursor: pointer; }
     .chip-btn, .btn-chip { transition: transform 0.12s ease, opacity 0.15s ease; }
     .chip-btn:active, .btn-chip:active { transform: scale(0.95); }
+  
+    /* === Mobile-First Touch & Narrow-Phone Hardening === */
+    html, body, canvas, button, a {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    button, a { touch-action: manipulation; }
+    #overlay-card, .overlay-card {
+      max-height: calc(100% - 10px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #btn-start { min-height: 44px; font-size: 14px; }
+    .mobile-thumb-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .mobile-thumb-btn {
+      pointer-events: auto;
+      min-height: 50px;
+      min-width: 108px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .mobile-thumb-btn:active { transform: scale(0.93); }
+    .mobile-thumb-primary {
+      background: linear-gradient(135deg, rgba(245,158,11,0.94), rgba(234,88,12,0.94));
+      color: #ffffff;
+    }
+    .mobile-thumb-secondary {
+      background: rgba(255,255,255,0.88);
+      color: #1f2430;
+    }
+    @media (prefers-color-scheme: dark) {
+      .mobile-thumb-secondary {
+        background: rgba(28,35,51,0.88);
+        color: #f3f5f9;
+        border-color: rgba(148,163,184,0.35);
+      }
+    }
+    @media (max-width: 420px) {
+      body { padding-left: 6px; padding-right: 6px; }
+      .back-pill, .chip-btn, .btn-chip { padding: 4px 7px; font-size: 11px; }
+      #btn-sound { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
   </style>
 </head>
 <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
@@ -136,6 +201,16 @@
           🏆 第 8 名 · 差 100 分超 🫘豆豆
         </div>
         <span id="hud-sync" class="hidden px-2 py-1 rounded-full text-xs font-mono font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] shadow-sm shrink-0">默契 x2</span>
+      </div>
+
+      <!-- Mobile Thumb Control Bar (1P: Split + Pounce | 2P: Shang Pounce + Xia Pounce) -->
+      <div id="mat-touch-bar" class="hidden mobile-thumb-bar">
+        <button id="btn-mat-left" type="button" class="mobile-thumb-btn mobile-thumb-secondary">
+          ↔️ 按住分开
+        </button>
+        <button id="btn-mat-right" type="button" class="mobile-thumb-btn mobile-thumb-primary">
+          🐾 双猫飞扑
+        </button>
       </div>
 
       <!-- Start / Pause / Game Over Overlay -->
@@ -200,7 +275,7 @@
           </div>
 
           <p id="controls-hint" class="text-xs text-[var(--muted-foreground)]">
-            滑动移动 · 按住分开站位(护两边/躲镜头) · 点击或空格飞扑
+            📱 手指滑动控双猫 · 左下按住分开站位(商进夏躲) · 右下点🐾双猫飞扑
           </p>
         </div>
       </div>
@@ -229,6 +304,10 @@
       const btnPause = document.getElementById('btn-pause');
 
       const liveRankBar = document.getElementById('live-rank-bar');
+      const matTouchBar = document.getElementById('mat-touch-bar');
+      const btnMatLeft = document.getElementById('btn-mat-left');
+      const btnMatRight = document.getElementById('btn-mat-right');
+      const activeTouches2P = new Map(); // pointerId -> { side: 'shang'|'xia', x }
       const liveRankPill = document.getElementById('live-rank-pill');
 
       const overlay = document.getElementById('overlay');
@@ -550,7 +629,11 @@
 
       function syncModeUI() {
         modeLabel.textContent = twoPlayer ? '双人同屏' : '单人双控';
-        controlsHint.textContent = twoPlayer ? '小商：A/D移动 W飞扑 · 小夏：←/→移动 ↑飞扑' : '滑动移动 · 按住分开站位(护两边/躲镜头) · 点击或空格飞扑';
+        controlsHint.textContent = twoPlayer ? '📱 手机双人同屏：左半屏滑控小商 · 右半屏滑控小夏 · 底部按钮各自飞扑' : '📱 手指滑动控双猫 · 左下按住分开站位(商进夏躲) · 右下点🐾双猫飞扑';
+        if (btnMatLeft && btnMatRight) {
+          btnMatLeft.textContent = twoPlayer ? '🐾 小商飞扑' : '↔️ 按住分开';
+          btnMatRight.textContent = twoPlayer ? '🐾 小夏飞扑' : '🐾 双猫飞扑';
+        }
       }
       function syncSoundUI() {
         const m = Sound.getMode();
@@ -561,9 +644,11 @@
         if (mode === 'none') {
           overlay.classList.add('opacity-0', 'pointer-events-none');
           btnPause.classList.remove('hidden'); btnPause.textContent = '暂停'; liveRankBar.classList.remove('hidden');
+        if (matTouchBar) matTouchBar.classList.remove('hidden');
           return;
         }
-        overlay.classList.remove('opacity-0', 'pointer-events-none'); liveRankBar.classList.add('hidden'); syncShopUI();
+        overlay.classList.remove('opacity-0', 'pointer-events-none'); liveRankBar.classList.add('hidden');
+        if (matTouchBar) matTouchBar.classList.add('hidden'); syncShopUI();
         if (mode === 'ready') {
           btnPause.classList.add('hidden'); btnPoster.classList.add('hidden'); boardWrap.classList.add('hidden'); overlayLegend.classList.remove('hidden');
           overlayTitle.textContent = '小商小夏 · 垫上大作战'; overlaySubtitle.textContent = '双猫拍球 · 商进夏躲 · 升级冲榜';
@@ -794,8 +879,12 @@
         const groundY = H - MAT_H + 14;
 
         if (twoPlayer) {
-          shang.vx += (((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * maxSpd - shang.vx) * Math.min(1, dt * 16);
-          xia.vx += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * maxSpd - xia.vx) * Math.min(1, dt * 16);
+          let sTouchX = null, xTouchX = null;
+          activeTouches2P.forEach(v => { if (v.side === 'shang') sTouchX = v.x; else xTouchX = v.x; });
+          if (sTouchX !== null) shang.vx += (Math.max(-maxSpd, Math.min(maxSpd, (sTouchX - shang.x) * 11)) - shang.vx) * Math.min(1, dt * 16);
+          else shang.vx += (((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * maxSpd - shang.vx) * Math.min(1, dt * 16);
+          if (xTouchX !== null) xia.vx += (Math.max(-maxSpd, Math.min(maxSpd, (xTouchX - xia.x) * 11)) - xia.vx) * Math.min(1, dt * 16);
+          else xia.vx += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * maxSpd - xia.vx) * Math.min(1, dt * 16);
         } else {
           const keyDir = ((keys.right || keys.d) ? 1 : 0) - ((keys.left || keys.a) ? 1 : 0);
           if (keyDir !== 0) { pointerActive = false; pointerX = Math.min(W - 36, Math.max(36, pointerX + keyDir * maxSpd * dt)); }
@@ -1193,16 +1282,47 @@
       ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => Sound.unlock(), { once: true, passive: true }));
       function canvasPt(cx, cy) { const r = canvas.getBoundingClientRect(); return { x: ((cx - r.left) / r.width) * W, y: ((cy - r.top) / r.height) * H }; }
 
-      canvas.addEventListener('pointerdown', e => { const pt = canvasPt(e.clientX, e.clientY); pointerActive = true; pointerX = pt.x; pointerDown = true; pointerDownTime = performance.now(); pointerMoved = 0; touchStartY = pt.y; });
+      canvas.addEventListener('pointerdown', e => {
+        const pt = canvasPt(e.clientX, e.clientY);
+        if (twoPlayer) {
+          activeTouches2P.set(e.pointerId, { side: pt.x < W * 0.5 ? 'shang' : 'xia', x: pt.x });
+          return;
+        }
+        pointerActive = true; pointerX = pt.x; pointerDown = true; pointerDownTime = performance.now(); pointerMoved = 0; touchStartY = pt.y;
+      });
       canvas.addEventListener('pointermove', e => {
-        const pt = canvasPt(e.clientX, e.clientY); pointerMoved += Math.abs(pt.x - pointerX); pointerActive = true; pointerX = pt.x;
+        const pt = canvasPt(e.clientX, e.clientY);
+        if (twoPlayer) {
+          const rec = activeTouches2P.get(e.pointerId);
+          if (rec) rec.x = pt.x;
+          return;
+        }
+        pointerMoved += Math.abs(pt.x - pointerX); pointerActive = true; pointerX = pt.x;
         if (state === 'playing' && !twoPlayer && e.pointerType !== 'mouse' && touchStartY - pt.y > 32) { pounceBoth(); touchStartY = pt.y; }
       });
-      canvas.addEventListener('pointerup', () => {
+      canvas.addEventListener('pointerup', e => {
+        if (twoPlayer) { activeTouches2P.delete(e.pointerId); return; }
         const dur = performance.now() - pointerDownTime; pointerDown = false;
         if (state === 'playing' && !twoPlayer && dur < 220 && pointerMoved < 20) pounceBoth();
       });
-      canvas.addEventListener('pointercancel', () => { pointerDown = false; });
+      canvas.addEventListener('pointercancel', e => { activeTouches2P.delete(e.pointerId); pointerDown = false; });
+
+      btnMatLeft.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); Sound.unlock();
+        if (state !== 'playing') return;
+        if (twoPlayer) { if (pounceCat(shang)) Sound.pounce(); }
+        else keys.split = true;
+      });
+      btnMatLeft.addEventListener('pointerup', e => { e.stopPropagation(); keys.split = false; });
+      btnMatLeft.addEventListener('pointercancel', () => { keys.split = false; });
+      btnMatLeft.addEventListener('pointerleave', () => { keys.split = false; });
+
+      btnMatRight.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); Sound.unlock();
+        if (state !== 'playing') return;
+        if (twoPlayer) { if (pounceCat(xia)) Sound.pounce(); }
+        else pounceBoth();
+      });
 
       window.addEventListener('keydown', e => {
         if (e.code === 'KeyA') keys.a = true; else if (e.code === 'KeyD') keys.d = true;
