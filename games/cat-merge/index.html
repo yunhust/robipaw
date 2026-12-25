@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小商小夏 · 喵喵合成大贴贴</title>
+  <link rel="icon" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --fg: #1f2430;
+      --muted: #667085;
+      --card: #ffffff;
+      --card-border: #e4ddd1;
+      --border: #d6cec0;
+      --primary: #e8891d;
+      --primary-fg: #ffffff;
+      --secondary: #fef3c7;
+      --secondary-fg: #92400e;
+      --sage: #6a8d7e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121722;
+        --fg: #f3f5f9;
+        --muted: #9aa4b8;
+        --card: #1c2333;
+        --card-border: #2c364d;
+        --border: #36435e;
+        --primary: #f5a638;
+        --primary-fg: #1a130b;
+        --secondary: #312718;
+        --secondary-fg: #fde68a;
+        --sage: #4a6b5d;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 6px) 10px env(safe-area-inset-bottom, 6px);
+    }
+    .app-shell {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .back-pill, .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .chip-btn:active, .back-pill:active { transform: scale(0.95); }
+    .lv-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+    }
+    .stat-pair { display: flex; align-items: center; gap: 3px; }
+    .stat-lbl { color: var(--muted); }
+    .stat-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    .rank-txt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    #stage-wrap {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: linear-gradient(180deg, #fffaf0 0%, #f5efe2 56%, #d9e6df 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      #stage-wrap {
+        background: linear-gradient(180deg, #1a2132 0%, #1d2638 56%, #1f332c 100%);
+      }
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Top in-stage HUD row */
+    .stage-top-hud {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .rank-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.88);
+      color: #1f2430;
+      border: 1px solid rgba(214, 206, 192, 0.9);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 66%;
+    }
+    @media (prefers-color-scheme: dark) {
+      .rank-pill {
+        background: rgba(28, 35, 51, 0.88);
+        color: #f3f5f9;
+        border-color: rgba(54, 67, 94, 0.9);
+      }
+    }
+    .skill-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+    .skill-btn:active { transform: scale(0.94); }
+    .skill-btn.empty {
+      background: rgba(148, 163, 184, 0.45);
+      color: rgba(255, 255, 255, 0.85);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* Overlay Modal */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 25;
+      transition: opacity 0.2s ease;
+    }
+    .overlay-card {
+      width: 100%;
+      max-width: 368px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px 15px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .cat-avatars {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .cat-avatars img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    }
+    .cat-avatars img.shang { border: 2px solid #f59e0b; }
+    .cat-avatars img.xia { border: 2px solid #10b981; }
+    .title-box { text-align: left; }
+    .title-box h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .title-box p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .evo-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .summary-cell {
+      padding: 7px 6px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+    }
+    .summary-cell .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .summary-cell .lbl {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Tabs inside overlay: Play / Shop / Rank */
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+    .ptab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .ptab.active {
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .shop-list, .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+    }
+    .shop-info { min-width: 0; }
+    .shop-name { font-size: 12px; font-weight: 700; }
+    .shop-desc { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .buy-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--primary);
+      color: var(--primary-fg);
+      cursor: pointer;
+    }
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 9px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+    }
+    .rank-row.me {
+      background: var(--secondary);
+      border-color: var(--primary);
+      color: var(--secondary-fg);
+      font-weight: 800;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-primary {
+      flex: 1;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b, #e87a14);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(232, 122, 20, 0.32);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .hint-line {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Compact HUD -->
+    <div class="hud-bar">
+      <div class="hud-left">
+        <a href="/" class="back-pill" title="返回 RobiPaw 大厅">← 大厅</a>
+        <span id="hud-lv" class="lv-badge">Lv.1</span>
+        <div class="stat-pair">
+          <span class="stat-lbl">分</span>
+          <span id="hud-score" class="stat-num">0</span>
+        </div>
+        <div class="stat-pair">
+          <span class="stat-lbl">🐟</span>
+          <span id="hud-coins" class="stat-num">0</span>
+        </div>
+        <span id="hud-rank" class="rank-txt">第9名</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-sound" type="button" class="chip-btn" title="切换音效与配乐">🔊 配乐+音效</button>
+        <button id="btn-menu" type="button" class="chip-btn hidden">菜单</button>
+      </div>
+    </div>
+
+    <!-- Main Full-Height Stage -->
+    <div id="stage-wrap">
+      <canvas id="game-canvas" aria-label="小商小夏喵喵合成大贴贴画布"></canvas>
+
+      <!-- Live In-Game Overtake Rank + Shake Skill -->
+      <div id="stage-hud" class="stage-top-hud hidden">
+        <div id="live-rank-pill" class="rank-pill">🏆 第 9 名 · 差 180 分超 🫘豆豆</div>
+        <button id="btn-shake" type="button" class="skill-btn" title="猫爪震箱：颠松球堆触发连击！">
+          🐾 震箱 <span id="shake-cnt">1</span>
+        </button>
+      </div>
+
+      <!-- Start / Pause / Game Over Overlay -->
+      <div id="overlay">
+        <div class="overlay-card">
+          <div class="cat-header">
+            <div class="cat-avatars">
+              <img id="img-shang" class="shang" alt="小商" src="data:image/jpeg;base64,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" />
+              <img id="img-xia" class="xia" alt="小夏" src="data:image/jpeg;base64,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" />
+            </div>
+            <div class="title-box">
+              <h1 id="overlay-title">小商小夏 · 喵喵合成大贴贴</h1>
+              <p id="overlay-sub">点哪掉哪 · 相同贴贴进化 · 合成终极商夏双猫王！</p>
+            </div>
+          </div>
+
+          <!-- Game Over Summary (hidden on initial start) -->
+          <div id="go-summary" class="summary-grid hidden">
+            <div class="summary-cell">
+              <div id="sum-score" class="val">0</div>
+              <div class="lbl">本局得分</div>
+            </div>
+            <div class="summary-cell">
+              <div id="sum-maxtier" class="val">🐟</div>
+              <div class="lbl">最高合成</div>
+            </div>
+            <div class="summary-cell">
+              <div id="sum-coins" class="val">+0 🐟</div>
+              <div class="lbl">收获小鱼干</div>
+            </div>
+          </div>
+
+          <!-- Tabs: 玩法 / 小鱼干商店 / 排行榜 -->
+          <div class="panel-tabs">
+            <button type="button" class="ptab active" data-tab="play">🎮 合成图鉴</button>
+            <button type="button" class="ptab" data-tab="shop">🐟 商店 (<span id="shop-coins-tab">0</span>)</button>
+            <button type="button" class="ptab" data-tab="rank">🏆 排行榜</button>
+          </div>
+
+          <!-- Tab 1: Evolution & Rules -->
+          <div id="tab-play">
+            <div class="evo-preview">
+              🐟小鱼干 → 🌿猫薄荷 → 🧶毛线球 → 🥫罐头 → 📦纸箱 → 🍮布丁 → 🍡团团 → 🍊橘座 → 🖤小夏 → 🧣小商 → 👑商夏贴贴王
+            </div>
+            <p class="hint-line" style="margin: 8px 0 0;">
+              👆 <b>左右滑动瞄准，松手掉落</b>（电脑可用 ← → 与空格）。<br />
+              ✨ <b>🍡团团</b>送彩虹万能球 · <b>🍊橘座</b>拍平救场 · <b>🍮布丁</b>双倍积分！<br />
+              🎀 局内升级解锁瞄准激光线、免费震箱与皇冠光环！
+            </p>
+          </div>
+
+          <!-- Tab 2: Persistent Fish-Coin Shop -->
+          <div id="tab-shop" class="shop-list hidden"></div>
+
+          <!-- Tab 3: Top-8 Cat Leaderboard -->
+          <div id="tab-rank" class="rank-list hidden"></div>
+
+          <!-- Action Buttons -->
+          <div class="btn-row">
+            <button id="btn-start" type="button" class="btn-primary">🐾 立即开玩</button>
+            <button id="btn-poster" type="button" class="btn-secondary hidden">📸 战绩海报</button>
+          </div>
+          <div id="best-line" class="hint-line">历史最高分：0 · 累计小鱼干：0 🐟</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Polyfill roundRect for older mobile/Douyin WebViews
+      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+          const r = Array.isArray(radii) ? radii[0] : (radii || 0);
+          const rr = Math.min(r, w * 0.5, h * 0.5);
+          this.moveTo(x + rr, y);
+          this.arcTo(x + w, y, x + w, y + h, rr);
+          this.arcTo(x + w, y + h, x, y + h, rr);
+          this.arcTo(x, y + h, x, y, rr);
+          this.arcTo(x, y, x + w, y, rr);
+          this.closePath();
+          return this;
+        };
+      }
+
+      // ============================================================
+      // 1. SAFE STORAGE & PERSISTENT STATE
+      // ============================================================
+      const STORE = {
+        get(k, fb) {
+          try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; }
+        },
+        set(k, v) {
+          try { localStorage.setItem(k, String(v)); } catch (_) {}
+        },
+        getJSON(k, fb) {
+          try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return fb; }
+        },
+        setJSON(k, o) {
+          try { localStorage.setItem(k, JSON.stringify(o)); } catch (_) {}
+        }
+      };
+
+      const KEY_BEST = 'sx_merge_best';
+      const KEY_COINS = 'sx_merge_coins';
+      const KEY_SHOP = 'sx_merge_shop_v1';
+      const KEY_SOUND = 'sx_merge_sound_mode';
+      const POSTER_WATERMARK = 'robipaw.com · RobiPaw 小商小夏游乐场';
+
+      let bestScore = parseInt(STORE.get(KEY_BEST, '0'), 10) || 0;
+      let totalCoins = parseInt(STORE.get(KEY_COINS, '0'), 10) || 0;
+      const shopState = Object.assign({ rainbow: 0, shake: 0, starter: 0, mult: 0 }, STORE.getJSON(KEY_SHOP, {}));
+
+      const SHOP_ITEMS = [
+        { id: 'rainbow', icon: '🌈', name: '彩虹万能球', max: 5, baseCost: 14, desc: lv => `万能球自然掉落率 +${lv * 3}%（碰谁都能进化+1级）` },
+        { id: 'shake',   icon: '🐾', name: '猫爪震箱',   max: 4, baseCost: 16, desc: lv => `开局免费震箱 ${1 + lv} 次，关键时刻颠出大连击` },
+        { id: 'starter', icon: '🐟', name: '起点进阶',   max: 5, baseCost: 15, desc: lv => `开局额外经验 +${lv * 25}，更常掉落高阶道具` },
+        { id: 'mult',    icon: '👑', name: '贴贴倍率',   max: 5, baseCost: 18, desc: lv => `永久积分倍率 ×${(1 + lv * 0.12).toFixed(2)}` }
+      ];
+      function shopCost(item) {
+        const lv = shopState[item.id] || 0;
+        return Math.round(item.baseCost * (1 + lv * 0.75));
+      }
+
+      // ============================================================
+      // 2. 11 EVOLUTION TIERS & NPC LEADERBOARD
+      // ============================================================
+      const TIERS = [
+        { id: 0,  name: '小鱼干',     emoji: '🐟', r: 16, pts: 4,   bg: '#fef3c7', bg2: '#fde68a', ring: '#d97706' },
+        { id: 1,  name: '猫薄荷',     emoji: '🌿', r: 21, pts: 10,  bg: '#dcfce7', bg2: '#86efac', ring: '#16a34a' },
+        { id: 2,  name: '毛线球',     emoji: '🧶', r: 26, pts: 20,  bg: '#fce7f3', bg2: '#f9a8d4', ring: '#db2777' },
+        { id: 3,  name: '金枪鱼罐',   emoji: '🥫', r: 32, pts: 36,  bg: '#ffedd5', bg2: '#fdba74', ring: '#ea580c' },
+        { id: 4,  name: '小纸箱',     emoji: '📦', r: 38, pts: 60,  bg: '#f3e5d0', bg2: '#d6b68c', ring: '#92400e' },
+        { id: 5,  name: '布丁',       emoji: '🍮', r: 45, pts: 98,  bg: '#fffbeb', bg2: '#fde68a', ring: '#d97706' },
+        { id: 6,  name: '团团',       emoji: '🍡', r: 53, pts: 155, bg: '#e0f2fe', bg2: '#93c5fd', ring: '#2563eb' },
+        { id: 7,  name: '橘座',       emoji: '🍊', r: 62, pts: 240, bg: '#ffedd5', bg2: '#fb923c', ring: '#c2410c' },
+        { id: 8,  name: '小夏',       emoji: '🖤', r: 71, pts: 380, bg: '#ccfbf1', bg2: '#5eead4', ring: '#059669' },
+        { id: 9,  name: '小商',       emoji: '🧣', r: 81, pts: 580, bg: '#fef3c7', bg2: '#fbbf24', ring: '#d97706' },
+        { id: 10, name: '商夏贴贴王', emoji: '👑', r: 91, pts: 960, bg: '#fae8ff', bg2: '#f472b6', ring: '#db2777' }
+      ];
+      const RAINBOW_TIER = -1;
+      const RAINBOW_R = 23;
+
+      const LEVEL_XP = [0, 120, 320, 620, 1080, 1700, 2600];
+      const LEVEL_MULT = [1.0, 1.15, 1.30, 1.50, 1.75, 2.0, 2.4];
+      const LEVEL_PERKS = [
+        '',
+        '🎀 解锁粉色蝴蝶结 + 精准激光瞄准线！',
+        '🐾 获赠 +1 次免费猫爪震箱！',
+        '👑 解锁金色皇冠 + 稳重防乱弹！',
+        '🌈 彩虹万能球出现概率大提升！',
+        '🌟 解锁星光披风 + 再送 +1 次猫爪震箱！',
+        '🏆 满级贴贴王者！连击额外狂撒小鱼干！'
+      ];
+
+      const NPC_BOARD = [
+        { name: '🫘 豆豆',       score: 180 },
+        { name: '🍬 奶糖',       score: 480 },
+        { name: '🍮 布丁',       score: 950 },
+        { name: '🍡 团团',       score: 1650 },
+        { name: '🍊 橘座',       score: 2600 },
+        { name: '🖤 小夏',       score: 3900 },
+        { name: '🧣 小商',       score: 5600 },
+        { name: '👑 贴贴猫神',   score: 8200 }
+      ];
+
+      // ============================================================
+      // 3. WEB AUDIO SYNTHESIZER (3-MODE: BGM+SFX / SFX / MUTE)
+      // ============================================================
+      let soundMode = parseInt(STORE.get(KEY_SOUND, '2'), 10);
+      if (![0, 1, 2].includes(soundMode)) soundMode = 2;
+      let actx = null, masterGain = null, compNode = null;
+      let bgmTimer = null, bgmStep = 0;
+
+      function ensureAudio() {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        if (!actx) {
+          actx = new C();
+          compNode = actx.createDynamicsCompressor();
+          compNode.threshold.value = -14;
+          compNode.knee.value = 18;
+          compNode.ratio.value = 4;
+          masterGain = actx.createGain();
+          masterGain.gain.value = 0.85;
+          compNode.connect(masterGain);
+          masterGain.connect(actx.destination);
+        }
+        if (actx.state === 'suspended') {
+          try { actx.resume(); } catch (_) {}
+        }
+        // Sync 1-sample silent unlock for iOS/Douyin WebView
+        try {
+          const b = actx.createBuffer(1, 1, 22050);
+          const s = actx.createBufferSource();
+          s.buffer = b;
+          s.connect(actx.destination);
+          s.start(0);
+        } catch (_) {}
+        return actx;
+      }
+
+      function playTone(freq, dur, type, vol, slideTo) {
+        if (soundMode === 0) return;
+        const c = ensureAudio();
+        if (!c) return;
+        const t = c.currentTime;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol || 0.22, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(compNode);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+
+      function playMeow(high) {
+        if (soundMode === 0) return;
+        const c = ensureAudio();
+        if (!c) return;
+        const t = c.currentTime;
+        const o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
+        o.type = 'sawtooth';
+        const f0 = high ? 560 : 390, fp = high ? 880 : 620, fe = high ? 510 : 350;
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(fp, t + 0.075);
+        o.frequency.exponentialRampToValueAtTime(fe, t + 0.21);
+        flt.type = 'bandpass'; flt.Q.setValueAtTime(3.0, t);
+        flt.frequency.setValueAtTime(high ? 1050 : 760, t);
+        flt.frequency.exponentialRampToValueAtTime(high ? 1850 : 1420, t + 0.08);
+        flt.frequency.exponentialRampToValueAtTime(high ? 960 : 700, t + 0.21);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.24, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(flt); flt.connect(g); g.connect(compNode);
+        o.start(t); o.stop(t + 0.24);
+      }
+
+      const MERGE_SCALE = [329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5];
+      function sfxDrop() { playTone(260, 0.09, 'triangle', 0.22, 145); }
+      function sfxMerge(tier, combo) {
+        const idx = Math.min(MERGE_SCALE.length - 1, Math.max(0, tier) + Math.min(3, Math.max(0, combo - 1)));
+        const f = MERGE_SCALE[idx];
+        playTone(f, 0.16, 'triangle', 0.28, f * 1.18);
+        setTimeout(() => playTone(f * 1.5, 0.13, 'sine', 0.18), 45);
+        if (tier >= 5) setTimeout(() => playMeow(tier === 8 || tier === 10), 60);
+      }
+      function sfxLevelUp() {
+        [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.24), i * 75));
+      }
+      function sfxNpc() {
+        playMeow(true);
+        [587.3, 880.0].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'sine', 0.2), 90 + i * 70));
+      }
+      function sfxShake() {
+        playTone(130, 0.16, 'sawtooth', 0.18, 80);
+        setTimeout(() => playTone(190, 0.14, 'triangle', 0.2, 110), 70);
+      }
+      function sfxGameOver() {
+        [440, 392, 330, 262].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.22), i * 110));
+      }
+
+      // Cozy playful marimba BGM loop
+      const BGM_NOTES = [523.3, 0, 659.3, 587.3, 784.0, 0, 659.3, 523.3, 440.0, 523.3, 587.3, 0, 659.3, 523.3, 392.0, 0];
+      const BGM_BASS  = [261.6, 0, 0, 0, 196.0, 0, 0, 0, 220.0, 0, 0, 0, 174.6, 0, 196.0, 0];
+      function syncBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        if (soundMode !== 2 || state !== 'playing') return;
+        bgmTimer = setInterval(() => {
+          if (soundMode !== 2 || state !== 'playing' || !actx || actx.state !== 'running') return;
+          const m = BGM_NOTES[bgmStep % BGM_NOTES.length];
+          const b = BGM_BASS[bgmStep % BGM_BASS.length];
+          if (m > 0) playTone(m, 0.19, 'sine', 0.065);
+          if (b > 0) playTone(b, 0.28, 'triangle', 0.055);
+          bgmStep++;
+        }, 290);
+      }
+
+      // ============================================================
+      // 4. PORTRAIT IMAGES & CANVAS SETUP
+      // ============================================================
+      const imgShang = document.getElementById('img-shang');
+      const imgXia = document.getElementById('img-xia');
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stage-wrap');
+
+      // Virtual stage coordinate space (strictly 9:16-friendly proportions)
+      const VW = 420, VH = 690;
+      const BOX_L = 22, BOX_R = 398, BOX_T = 154, BOX_B = 656;
+      const DANGER_Y = 176;
+      const DROP_Y = 114;
+
+      let dpr = 1, scaleX = 1, scaleY = 1, offX = 0, offY = 0;
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        const sx = rect.width / VW;
+        const sy = rect.height / VH;
+        const s = Math.min(sx, sy);
+        scaleX = s;
+        scaleY = s;
+        offX = (rect.width - VW * s) * 0.5;
+        offY = (rect.height - VH * s) * 0.5;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function clientToVirtualX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        return (clientX - rect.left - offX) / scaleX;
+      }
+
+      // ============================================================
+      // 5. GAME STATE & ENTITIES
+      // ============================================================
+      let state = 'start'; // start | playing | paused | gameover
+      let balls = [];
+      let particles = [];
+      let floatTexts = [];
+      let nextBallId = 1;
+
+      let score = 0;
+      let runCoins = 0;
+      let xp = 0;
+      let level = 1;
+      let maxTierReached = 0;
+      let maxCombo = 1;
+      let chainCombo = 0;
+      let comboTimer = 0;
+      let bestRankNotified = NPC_BOARD.length + 1;
+
+      let aimX = VW * 0.5;
+      let curTier = 0;
+      let nextTier = 1;
+      let dropCooldown = 0;
+      let shakeLeft = 1;
+      let screenShake = 0;
+      let dangerTimer = 0;
+
+      // Active NPC visitor & Pudding 2x buff
+      let npcCooldown = 16;
+      let npcVisitor = null; // { kind: 'tuan'|'ju'|'bu', timer, maxTimer, text }
+      let doubleTimer = 0;
+      let bannerToast = null; // { text, color, timer, maxTimer }
+
+      function showToast(text, color) {
+        bannerToast = { text, color: color || '#f59e0b', timer: 2.3, maxTimer: 2.3 };
+      }
+
+      function pickSpawnTier() {
+        // Rainbow chance from shop + Lv.5 perk
+        const rbChance = (shopState.rainbow || 0) * 0.03 + (level >= 5 ? 0.045 : 0);
+        if (Math.random() < rbChance) return RAINBOW_TIER;
+        const st = shopState.starter || 0;
+        const w = [
+          Math.max(14, 34 - st * 3.5), // 0 小鱼干
+          28,                          // 1 猫薄荷
+          20 + st * 1.5,               // 2 毛线球
+          12 + st * 1.6,               // 3 金枪鱼罐
+          6  + st * 1.0                // 4 小纸箱
+        ];
+        let sum = 0;
+        for (let i = 0; i < w.length; i++) sum += w[i];
+        let r = Math.random() * sum;
+        for (let i = 0; i < w.length; i++) {
+          r -= w[i];
+          if (r <= 0) return i;
+        }
+        return 0;
+      }
+
+      function tierRadius(t) {
+        return t === RAINBOW_TIER ? RAINBOW_R : TIERS[t].r;
+      }
+
+      function clampAim(x, tier) {
+        const r = tierRadius(tier);
+        return Math.max(BOX_L + r + 3, Math.min(BOX_R - r - 3, x));
+      }
+
+      function getRankInfo(sc) {
+        let rank = 1;
+        let nextTarget = null;
+        for (let i = 0; i < NPC_BOARD.length; i++) {
+          if (sc < NPC_BOARD[i].score) {
+            rank++;
+            if (!nextTarget || NPC_BOARD[i].score < nextTarget.score) {
+              nextTarget = NPC_BOARD[i];
+            }
+          }
+        }
+        return { rank, nextTarget };
+      }
+
+      function resetRun() {
+        balls = [];
+        particles = [];
+        floatTexts = [];
+        score = 0;
+        runCoins = 0;
+        xp = (shopState.starter || 0) * 25;
+        level = 1;
+        while (level < LEVEL_XP.length && xp >= LEVEL_XP[level]) level++;
+        maxTierReached = 0;
+        maxCombo = 1;
+        chainCombo = 0;
+        comboTimer = 0;
+        bestRankNotified = NPC_BOARD.length + 1;
+        shakeLeft = 1 + (shopState.shake || 0);
+        if (level >= 3) shakeLeft++;
+        if (level >= 6) shakeLeft++;
+        screenShake = 0;
+        dangerTimer = 0;
+        npcCooldown = 14;
+        npcVisitor = null;
+        doubleTimer = 0;
+        bannerToast = null;
+
+        const t0 = pickSpawnTier();
+        curTier = t0 === RAINBOW_TIER ? 0 : Math.min(2, t0);
+        nextTier = pickSpawnTier();
+        aimX = clampAim(VW * 0.5, curTier);
+        dropCooldown = 0.12;
+        updateHudDOM();
+      }
+
+      function addScore(basePts, x, y, label) {
+        const lvM = LEVEL_MULT[level - 1] || 1;
+        const shopM = 1 + (shopState.mult || 0) * 0.12;
+        const dblM = doubleTimer > 0 ? 2 : 1;
+        const comboM = 1 + Math.min(5, Math.max(0, chainCombo - 1)) * 0.22;
+        const pts = Math.max(1, Math.round(basePts * lvM * shopM * dblM * comboM));
+        score += pts;
+        xp += Math.max(3, Math.round(basePts * 0.72));
+
+        // Check level ups
+        while (level < LEVEL_XP.length && xp >= LEVEL_XP[level]) {
+          level++;
+          sfxLevelUp();
+          if (level === 3 || level === 6) shakeLeft++;
+          showToast(`⬆️ 升至 Lv.${level}！${LEVEL_PERKS[level - 1]}`, '#f59e0b');
+          spawnBurst(VW * 0.5, 190, '#fbbf24', 22);
+        }
+
+        // Check live rank overtake
+        const { rank } = getRankInfo(score);
+        if (rank < bestRankNotified) {
+          if (bestRankNotified <= NPC_BOARD.length + 1 && score > 0) {
+            const passed = NPC_BOARD[NPC_BOARD.length - rank];
+            if (passed && rank < NPC_BOARD.length + 1) {
+              showToast(`🚀 超过 ${passed.name}！升至第 ${rank} 名！`, '#10b981');
+            }
+          }
+          bestRankNotified = rank;
+        }
+
+        floatTexts.push({
+          x, y,
+          vy: -56,
+          text: label ? `${label} +${pts}` : `+${pts}`,
+          color: chainCombo >= 2 ? '#ec4899' : (doubleTimer > 0 ? '#f59e0b' : '#1f2430'),
+          scale: chainCombo >= 2 ? 1.18 : 1.0,
+          life: 0.95, maxLife: 0.95
+        });
+
+        if (score > bestScore) {
+          bestScore = score;
+          STORE.set(KEY_BEST, bestScore);
+        }
+        updateHudDOM();
+      }
+
+      function awardCoins(n, x, y) {
+        if (n <= 0) return;
+        runCoins += n;
+        totalCoins += n;
+        STORE.set(KEY_COINS, totalCoins);
+        floatTexts.push({
+          x: x || VW * 0.5,
+          y: (y || 220) - 18,
+          vy: -48,
+          text: `+${n} 🐟`,
+          color: '#0284c7',
+          scale: 1.05,
+          life: 1.0, maxLife: 1.0
+        });
+        updateHudDOM();
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const spd = 65 + Math.random() * 175;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            r: 3 + Math.random() * 4.5,
+            color,
+            life: 0.48 + Math.random() * 0.34,
+            maxLife: 0.82
+          });
+        }
+      }
+
+      function dropCurrentBall() {
+        if (state !== 'playing' || dropCooldown > 0) return;
+        const r = tierRadius(curTier);
+        const x = clampAim(aimX, curTier);
+        balls.push({
+          id: nextBallId++,
+          tier: curTier,
+          x,
+          y: DROP_Y,
+          vx: (Math.random() - 0.5) * 14,
+          vy: 40,
+          r,
+          angle: 0,
+          omega: 0,
+          age: 0,
+          popScale: 1.08,
+          merged: false
+        });
+        sfxDrop();
+        curTier = nextTier;
+        nextTier = pickSpawnTier();
+        aimX = clampAim(aimX, curTier);
+        dropCooldown = 0.40;
+      }
+
+      function triggerBoxShake() {
+        if (state !== 'playing' || shakeLeft <= 0) return;
+        shakeLeft--;
+        screenShake = 0.42;
+        sfxShake();
+        for (const b of balls) {
+          b.vx += (Math.random() - 0.5) * 260;
+          b.vy -= 140 + Math.random() * 160;
+          b.omega += (Math.random() - 0.5) * 8;
+        }
+        showToast('🐾 猫爪震箱！球堆重新洗牌！', '#ea580c');
+        spawnBurst(VW * 0.5, BOX_B - 40, '#f59e0b', 16);
+        updateHudDOM();
+      }
+
+      function triggerNpcVisit() {
+        // Choose smart helpful NPC
+        const r = Math.random();
+        let kind = 'bu';
+        // Check if pile is getting tall -> Juzuo helps more often!
+        let highestY = BOX_B;
+        for (const b of balls) if (b.age > 0.7 && b.y - b.r < highestY) highestY = b.y - b.r;
+        if (highestY < DANGER_Y + 120 && r < 0.52) kind = 'ju';
+        else if (r < 0.38) kind = 'tuan';
+        else if (r < 0.72) kind = 'bu';
+        else kind = 'ju';
+
+        sfxNpc();
+        if (kind === 'tuan') {
+          nextTier = RAINBOW_TIER;
+          npcVisitor = { kind: 'tuan', timer: 3.6, maxTimer: 3.6, text: '🍡 团团送来彩虹万能球！' };
+          showToast('🍡 团团探班：下一颗变成 🌈彩虹万能球！', '#3b82f6');
+          spawnBurst(VW - 56, 108, '#ec4899', 18);
+        } else if (kind === 'ju') {
+          npcVisitor = { kind: 'ju', timer: 3.6, maxTimer: 3.6, text: '🍊 橘座帮忙拍平纸箱 +3🐟！' };
+          // Gently push tall balls downward & center
+          screenShake = 0.25;
+          for (const b of balls) {
+            b.vy += 180;
+            b.vx += (VW * 0.5 - b.x) * 0.45;
+          }
+          awardCoins(3, VW * 0.5, 195);
+          showToast('🍊 橘座压箱救场！稳住球堆 +3 🐟', '#f97316');
+        } else {
+          doubleTimer = 8.5;
+          npcVisitor = { kind: 'bu', timer: 3.6, maxTimer: 3.6, text: '🍮 布丁祝福：8秒双倍积分！' };
+          showToast('🍮 布丁来加油：8 秒内合成双倍得分！', '#d97706');
+          spawnBurst(VW * 0.5, 170, '#fde047', 20);
+        }
+      }
+
+      // ============================================================
+      // 6. PHYSICS ENGINE (6 SUBSTEPS, ZERO TUNNELING, SILKY ROLL)
+      // ============================================================
+      function stepPhysics(dt) {
+        const SUBSTEPS = 6;
+        const sdt = dt / SUBSTEPS;
+        const GRAVITY = 1320;
+        const restitution = level >= 4 ? 0.14 : 0.21;
+
+        const pendingMerges = [];
+
+        for (let step = 0; step < SUBSTEPS; step++) {
+          // 1) Integrate velocities & positions
+          for (let i = 0; i < balls.length; i++) {
+            const b = balls[i];
+            if (b.merged) continue;
+            b.vy += GRAVITY * sdt;
+            b.vx *= Math.pow(0.994, 60 * sdt);
+            b.vy *= Math.pow(0.996, 60 * sdt);
+            b.omega *= Math.pow(0.96, 60 * sdt);
+
+            b.x += b.vx * sdt;
+            b.y += b.vy * sdt;
+            b.angle += b.omega * sdt;
+
+            // Floor & walls
+            if (b.x - b.r < BOX_L) {
+              b.x = BOX_L + b.r;
+              if (b.vx < 0) b.vx = -b.vx * restitution;
+              b.omega += b.vy * 0.002;
+            } else if (b.x + b.r > BOX_R) {
+              b.x = BOX_R - b.r;
+              if (b.vx > 0) b.vx = -b.vx * restitution;
+              b.omega -= b.vy * 0.002;
+            }
+            if (b.y + b.r > BOX_B) {
+              b.y = BOX_B - b.r;
+              if (b.vy > 0) b.vy = -b.vy * restitution;
+              b.vx *= 0.94;
+              b.omega = b.vx / Math.max(12, b.r);
+            }
+          }
+
+          // 2) Pairwise collisions & merge detection
+          for (let i = 0; i < balls.length; i++) {
+            const a = balls[i];
+            if (a.merged) continue;
+            for (let j = i + 1; j < balls.length; j++) {
+              const b = balls[j];
+              if (b.merged) continue;
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = a.r + b.r;
+              const d2 = dx * dx + dy * dy;
+              if (d2 >= minDist * minDist) continue;
+
+              // Check merge!
+              const isSame = a.tier === b.tier && a.tier >= 0;
+              const isRainbow = (a.tier === RAINBOW_TIER && b.tier >= 0) || (b.tier === RAINBOW_TIER && a.tier >= 0);
+              if (isSame || isRainbow) {
+                a.merged = true;
+                b.merged = true;
+                const mx = (a.x + b.x) * 0.5;
+                const my = (a.y + b.y) * 0.5;
+                let baseTier = a.tier;
+                if (isRainbow) baseTier = a.tier === RAINBOW_TIER ? b.tier : a.tier;
+                pendingMerges.push({ x: mx, y: my, baseTier, isRainbow });
+                break;
+              }
+
+              // Solid circle collision response
+              const dist = Math.sqrt(d2) || 0.001;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+
+              const invMa = 1 / (a.r * a.r);
+              const invMb = 1 / (b.r * b.r);
+              const invSum = invMa + invMb;
+
+              const corr = overlap * 0.84;
+              a.x -= nx * corr * (invMa / invSum);
+              a.y -= ny * corr * (invMa / invSum);
+              b.x += nx * corr * (invMb / invSum);
+              b.y += ny * corr * (invMb / invSum);
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const vn = rvx * nx + rvy * ny;
+              if (vn < 0) {
+                const jImp = -(1 + restitution) * vn / invSum;
+                a.vx -= jImp * nx * invMa;
+                a.vy -= jImp * ny * invMa;
+                b.vx += jImp * nx * invMb;
+                b.vy += jImp * ny * invMb;
+
+                // Subtle tangential rolling friction
+                const tx = -ny, ty = nx;
+                const vt = rvx * tx + rvy * ty;
+                const ft = Math.max(-0.22 * Math.abs(jImp), Math.min(0.22 * Math.abs(jImp), -vt * 0.14 / invSum));
+                a.vx -= ft * tx * invMa;
+                a.vy -= ft * ty * invMa;
+                b.vx += ft * tx * invMb;
+                b.vy += ft * ty * invMb;
+                a.omega -= (ft / a.r) * 0.015;
+                b.omega += (ft / b.r) * 0.015;
+              }
+            }
+          }
+
+          // 3) Hard boundary re-clamp so zero clipping ever occurs
+          for (let i = 0; i < balls.length; i++) {
+            const b = balls[i];
+            if (b.merged) continue;
+            if (b.x - b.r < BOX_L) b.x = BOX_L + b.r;
+            if (b.x + b.r > BOX_R) b.x = BOX_R - b.r;
+            if (b.y + b.r > BOX_B) b.y = BOX_B - b.r;
+          }
+        }
+
+        // Remove merged balls & spawn upgraded balls
+        if (pendingMerges.length > 0) {
+          balls = balls.filter(b => !b.merged);
+          for (const m of pendingMerges) {
+            chainCombo++;
+            comboTimer = 1.45;
+            if (chainCombo > maxCombo) maxCombo = chainCombo;
+
+            if (m.baseTier >= TIERS.length - 1) {
+              // Mega Dual-King Explosion!
+              sfxMerge(10, chainCombo + 2);
+              screenShake = 0.45;
+              spawnBurst(m.x, m.y, '#ec4899', 36);
+              spawnBurst(m.x, m.y, '#fbbf24', 26);
+              addScore(m.isRainbow ? 700 : 1800, m.x, m.y, '👑 双猫贴贴大烟花!');
+              awardCoins(m.isRainbow ? 5 : 12, m.x, m.y);
+              showToast('👑 商夏双猫贴贴大爆炸！清空周围小零食！', '#ec4899');
+              // Clear up to 3 smallest clutter balls
+              const sorted = balls.slice().sort((u, v) => u.tier - v.tier);
+              const toDrop = new Set(sorted.slice(0, 3).map(b => b.id));
+              balls = balls.filter(b => {
+                if (toDrop.has(b.id)) { spawnBurst(b.x, b.y, '#fde68a', 8); return false; }
+                return true;
+              });
+              continue;
+            }
+
+            const nt = m.baseTier + 1;
+            const tDef = TIERS[nt];
+            if (nt > maxTierReached) {
+              maxTierReached = nt;
+              if (nt >= 8) {
+                showToast(`🎉 首次合成 ${tDef.emoji} ${tDef.name}！超可爱！`, tDef.ring);
+              }
+            }
+            const clampedX = Math.max(BOX_L + tDef.r, Math.min(BOX_R - tDef.r, m.x));
+            const clampedY = Math.min(BOX_B - tDef.r, m.y);
+            balls.push({
+              id: nextBallId++,
+              tier: nt,
+              x: clampedX,
+              y: clampedY,
+              vx: 0,
+              vy: -75,
+              r: tDef.r,
+              angle: 0,
+              omega: 0,
+              age: 0.35,
+              popScale: 0.56,
+              merged: false
+            });
+
+            // Gentle outward shockwave so adjacent balls shift naturally
+            for (const other of balls) {
+              const dx = other.x - clampedX, dy = other.y - clampedY;
+              const d = Math.hypot(dx, dy);
+              if (d > 1 && d < tDef.r + other.r + 48) {
+                const push = (1 - d / (tDef.r + other.r + 48)) * 90;
+                other.vx += (dx / d) * push;
+                other.vy += (dy / d) * push - 20;
+              }
+            }
+
+            sfxMerge(nt, chainCombo);
+            spawnBurst(clampedX, clampedY, tDef.ring, 12 + nt * 2);
+            const comboTag = chainCombo >= 2 ? `🔥${chainCombo}连击` : (m.isRainbow ? '🌈万能进化' : tDef.emoji);
+            addScore(tDef.pts, clampedX, clampedY - tDef.r * 0.4, comboTag);
+
+            // Fish coins on big merges or combos
+            let coinGain = 0;
+            if (nt >= 5) coinGain += nt - 4;
+            if (chainCombo >= 3) coinGain += 1;
+            if (level >= 7 && chainCombo >= 2) coinGain += 1;
+            if (coinGain > 0) awardCoins(coinGain, clampedX, clampedY);
+
+            // Big 3+ chain brings NPC faster!
+            if (chainCombo >= 3) npcCooldown = Math.min(npcCooldown, 1.2);
+          }
+        }
+      }
+
+      // ============================================================
+      // 7. UPDATE LOOP
+      // ============================================================
+      function update(dt) {
+        if (state !== 'playing') return;
+
+        if (dropCooldown > 0) dropCooldown = Math.max(0, dropCooldown - dt);
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+        if (doubleTimer > 0) doubleTimer = Math.max(0, doubleTimer - dt);
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) chainCombo = 0;
+        }
+        if (bannerToast) {
+          bannerToast.timer -= dt;
+          if (bannerToast.timer <= 0) bannerToast = null;
+        }
+        if (npcVisitor) {
+          npcVisitor.timer -= dt;
+          if (npcVisitor.timer <= 0) npcVisitor = null;
+        } else {
+          npcCooldown -= dt;
+          if (npcCooldown <= 0 && balls.length >= 3) {
+            triggerNpcVisit();
+            npcCooldown = 19 + Math.random() * 6;
+          }
+        }
+
+        // Age & spring pop animations
+        for (const b of balls) {
+          b.age += dt;
+          if (b.popScale !== 1) {
+            b.popScale += (1 - b.popScale) * Math.min(1, dt * 15);
+            if (Math.abs(1 - b.popScale) < 0.005) b.popScale = 1;
+          }
+        }
+
+        stepPhysics(dt);
+
+        // Update particles & floating texts
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 420 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const f = floatTexts[i];
+          f.y += f.vy * dt;
+          f.vy *= 0.94;
+          f.life -= dt;
+          if (f.life <= 0) floatTexts.splice(i, 1);
+        }
+
+        // Fair Danger Line check (only settled balls age > 0.9s)
+        let dangerFound = false;
+        for (const b of balls) {
+          if (b.age > 0.9 && b.y - b.r < DANGER_Y) {
+            dangerFound = true;
+            break;
+          }
+        }
+        if (dangerFound) {
+          dangerTimer += dt;
+          if (dangerTimer >= 3.0) {
+            endGame();
+          }
+        } else {
+          dangerTimer = Math.max(0, dangerTimer - dt * 2.4);
+        }
+      }
+
+      // ============================================================
+      // 8. CUSTOM VECTOR + PHOTO BALL RENDERING (100% ZERO EXTERNAL ASSETS)
+      // ============================================================
+      function drawCuteCatFace(r, earColor, faceColor, cheekColor, kind) {
+        // Pointy cat ears tucked inside radius
+        ctx.fillStyle = earColor;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(s * r * 0.56, -r * 0.25);
+          ctx.lineTo(s * r * 0.44, -r * 0.78);
+          ctx.lineTo(s * r * 0.12, -r * 0.56);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fda4af';
+          ctx.beginPath();
+          ctx.moveTo(s * r * 0.48, -r * 0.34);
+          ctx.lineTo(s * r * 0.41, -r * 0.66);
+          ctx.lineTo(s * r * 0.20, -r * 0.52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = earColor;
+        }
+        // Round head
+        ctx.fillStyle = faceColor;
+        ctx.beginPath();
+        ctx.arc(0, r * 0.08, r * 0.66, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (kind === 'bu') {
+          // Calico patches
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(-r * 0.34, -r * 0.26, r * 0.28, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#57371f';
+          ctx.beginPath(); ctx.arc(r * 0.36, -r * 0.20, r * 0.24, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'ju') {
+          // Forehead orange tabby M stripes
+          ctx.strokeStyle = '#c2410c';
+          ctx.lineWidth = Math.max(2, r * 0.06);
+          ctx.lineCap = 'round';
+          for (const dx of [-0.14, 0, 0.14]) {
+            ctx.beginPath();
+            ctx.moveTo(r * dx, -r * 0.48);
+            ctx.lineTo(r * dx, -r * 0.28);
+            ctx.stroke();
+          }
+        }
+
+        // Cheeks
+        ctx.fillStyle = cheekColor;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.ellipse(-r * 0.36, r * 0.22, r * 0.14, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r * 0.36, r * 0.22, r * 0.14, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Eyes
+        ctx.fillStyle = '#1f2430';
+        if (kind === 'tuan') {
+          // Squishy happy arc eyes
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = Math.max(2, r * 0.06);
+          ctx.beginPath(); ctx.arc(-r * 0.22, r * 0.04, r * 0.11, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+          ctx.beginPath(); ctx.arc(r * 0.22, r * 0.04, r * 0.11, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(-r * 0.23, r * 0.04, r * 0.095, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(r * 0.23, r * 0.04, r * 0.095, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(-r * 0.26, r * 0.005, r * 0.036, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(r * 0.20, r * 0.005, r * 0.036, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Pink nose + w mouth
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.moveTo(0, r * 0.18);
+        ctx.lineTo(-r * 0.07, r * 0.11);
+        ctx.lineTo(r * 0.07, r * 0.11);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = Math.max(1.5, r * 0.045);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-r * 0.07, r * 0.22, r * 0.07, 0, Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(r * 0.07, r * 0.22, r * 0.07, 0, Math.PI);
+        ctx.stroke();
+      }
+
+      function drawBallGraphic(tier, x, y, r, angle, popScale, timeSec) {
+        ctx.save();
+        ctx.translate(x, y);
+        const s = popScale || 1;
+        ctx.scale(s, s);
+        ctx.rotate(angle || 0);
+
+        if (tier === RAINBOW_TIER) {
+          // Swirling iridescent Rainbow Wildcard Paw-Orb!
+          const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+          const h = (timeSec * 140) % 360;
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, `hsl(${h}, 95%, 72%)`);
+          grad.addColorStop(0.75, `hsl(${(h + 110) % 360}, 92%, 62%)`);
+          grad.addColorStop(1, `hsl(${(h + 220) % 360}, 90%, 55%)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          // Cute white paw pad inside
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(0, r * 0.16, r * 0.28, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+          for (const [tx, ty] of [[-0.32, -0.1], [-0.12, -0.28], [0.12, -0.28], [0.32, -0.1]]) {
+            ctx.beginPath(); ctx.arc(r * tx, r * ty, r * 0.11, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          return;
+        }
+
+        const def = TIERS[tier];
+        // Base glossy orb
+        const grad = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.08, 0, 0, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.28, def.bg);
+        grad.addColorStop(1, def.bg2);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp colored border
+        ctx.strokeStyle = def.ring;
+        ctx.lineWidth = Math.max(2, r * 0.065);
+        ctx.stroke();
+
+        // Tier-specific adorable art!
+        if (tier === 0) {
+          // Dried fish
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath(); ctx.ellipse(-r * 0.08, 0, r * 0.48, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(r * 0.32, 0); ctx.lineTo(r * 0.62, -r * 0.28); ctx.lineTo(r * 0.62, r * 0.28); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath(); ctx.arc(-r * 0.30, -r * 0.04, r * 0.09, 0, Math.PI * 2); ctx.fill();
+        } else if (tier === 1) {
+          // Catnip twin leaves
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath(); ctx.ellipse(-r * 0.22, 0, r * 0.34, r * 0.20, -0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(r * 0.22, -r * 0.05, r * 0.34, r * 0.20, 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(0, r * 0.42); ctx.lineTo(0, -r * 0.25); ctx.stroke();
+        } else if (tier === 2) {
+          // Yarn ball crisscross
+          ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.2;
+          for (let a = -0.6; a <= 0.6; a += 0.3) {
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.72, a, a + 1.5); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.52, a + 2.2, a + 3.6); ctx.stroke();
+          }
+        } else if (tier === 3) {
+          // Shiny tuna can
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(-r * 0.48, -r * 0.30, r * 0.96, r * 0.64);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.30, r * 0.48, r * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(-r * 0.05, r * 0.05, r * 0.24, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(r * 0.16, r * 0.05); ctx.lineTo(r * 0.30, -r * 0.07); ctx.lineTo(r * 0.30, r * 0.17); ctx.closePath(); ctx.fill();
+        } else if (tier === 4) {
+          // Cat cardboard box with paw emblem
+          ctx.fillStyle = '#c08b53';
+          ctx.fillRect(-r * 0.48, -r * 0.36, r * 0.96, r * 0.76);
+          ctx.fillStyle = '#d9a76a';
+          ctx.fillRect(-r * 0.54, -r * 0.42, r * 1.08, r * 0.20);
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath(); ctx.arc(0, r * 0.08, r * 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-r * 0.16, -r * 0.08, r * 0.06, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -r * 0.13, r * 0.06, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(r * 0.16, -r * 0.08, r * 0.06, 0, Math.PI * 2); ctx.fill();
+        } else if (tier === 5) {
+          drawCuteCatFace(r, '#d97706', '#fffbeb', '#fb7185', 'bu');
+        } else if (tier === 6) {
+          drawCuteCatFace(r, '#64748b', '#cbd5e1', '#f9a8d4', 'tuan');
+        } else if (tier === 7) {
+          drawCuteCatFace(r, '#ea580c', '#fdba74', '#fb7185', 'ju');
+        } else if (tier === 8) {
+          // Real photo of 小夏 inside circular clip!
+          ctx.save();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.87, 0, Math.PI * 2); ctx.clip();
+          if (imgXia && imgXia.complete) ctx.drawImage(imgXia, -r * 0.87, -r * 0.87, r * 1.74, r * 1.74);
+          ctx.restore();
+          // Emerald nameplate pill
+          ctx.fillStyle = 'rgba(5, 150, 105, 0.92)';
+          ctx.beginPath(); ctx.roundRect(-r * 0.42, r * 0.50, r * 0.84, r * 0.30, 8); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${Math.round(r * 0.22)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('小夏', 0, r * 0.65);
+        } else if (tier === 9) {
+          // Real photo of 小商 + iconic yellow plaid scarf ribbon!
+          ctx.save();
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.87, 0, Math.PI * 2); ctx.clip();
+          if (imgShang && imgShang.complete) ctx.drawImage(imgShang, -r * 0.87, -r * 0.87, r * 1.74, r * 1.74);
+          ctx.restore();
+          // Yellow plaid scarf badge at bottom
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.roundRect(-r * 0.46, r * 0.48, r * 0.92, r * 0.31, 8); ctx.fill();
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.48); ctx.lineTo(-r * 0.3, r * 0.79); ctx.moveTo(r * 0.3, r * 0.48); ctx.lineTo(r * 0.3, r * 0.79); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${Math.round(r * 0.21)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🧣 小商', 0, r * 0.64);
+        } else if (tier === 10) {
+          // Ultimate Tier 10: BOTH 小商 & 小夏 Twin Portraits + Golden Crown!
+          const pr = r * 0.44;
+          // Left: Shang
+          ctx.save();
+          ctx.beginPath(); ctx.arc(-r * 0.34, r * 0.04, pr, 0, Math.PI * 2); ctx.clip();
+          if (imgShang && imgShang.complete) ctx.drawImage(imgShang, -r * 0.34 - pr, r * 0.04 - pr, pr * 2, pr * 2);
+          ctx.restore();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(-r * 0.34, r * 0.04, pr, 0, Math.PI * 2); ctx.stroke();
+
+          // Right: Xia
+          ctx.save();
+          ctx.beginPath(); ctx.arc(r * 0.34, r * 0.04, pr, 0, Math.PI * 2); ctx.clip();
+          if (imgXia && imgXia.complete) ctx.drawImage(imgXia, r * 0.34 - pr, r * 0.04 - pr, pr * 2, pr * 2);
+          ctx.restore();
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(r * 0.34, r * 0.04, pr, 0, Math.PI * 2); ctx.stroke();
+
+          // Golden crown on top
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.28, -r * 0.46);
+          ctx.lineTo(-r * 0.24, -r * 0.74);
+          ctx.lineTo(-r * 0.08, -r * 0.56);
+          ctx.lineTo(0, -r * 0.80);
+          ctx.lineTo(r * 0.08, -r * 0.56);
+          ctx.lineTo(r * 0.24, -r * 0.74);
+          ctx.lineTo(r * 0.28, -r * 0.46);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Pink ribbon label
+          ctx.fillStyle = '#db2777';
+          ctx.beginPath(); ctx.roundRect(-r * 0.54, r * 0.52, r * 1.08, r * 0.28, 9); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${Math.round(r * 0.17)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('👑 商夏贴贴王', 0, r * 0.66);
+        }
+
+        // Specular highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.22, r * 0.11, -0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 9. MAIN CANVAS RENDER
+      // ============================================================
+      function render(nowMs) {
+        const timeSec = nowMs * 0.001;
+        const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+        let sx = 0, sy = 0;
+        if (screenShake > 0) {
+          const mag = screenShake * 18;
+          sx = (Math.random() - 0.5) * mag;
+          sy = (Math.random() - 0.5) * mag;
+        }
+        ctx.translate(offX + sx, offY + sy);
+        ctx.scale(scaleX, scaleY);
+
+        // Background living-room subtle warm window stripes
+        ctx.fillStyle = dark ? '#182030' : '#fdf7eb';
+        ctx.fillRect(0, 0, VW, VH);
+
+        // Iconic sage-green foam play mat at the bottom!
+        ctx.fillStyle = dark ? '#2d473e' : '#7ba090';
+        ctx.fillRect(0, BOX_B - 12, VW, VH - BOX_B + 12);
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.22)';
+        ctx.font = '700 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Mat time is always better when we share it. 🐾', VW * 0.5, BOX_B + 22);
+
+        // XP Level Bar (slim warm bar below top HUD pill)
+        const curLvXp = LEVEL_XP[level - 1] || 0;
+        const nxtLvXp = LEVEL_XP[level] || (curLvXp + 1000);
+        const xpPct = level >= LEVEL_XP.length ? 1 : Math.max(0, Math.min(1, (xp - curLvXp) / (nxtLvXp - curLvXp)));
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(180,140,90,0.16)';
+        ctx.beginPath(); ctx.roundRect(22, 46, VW - 118, 7, 4); ctx.fill();
+        ctx.fillStyle = doubleTimer > 0 ? '#ec4899' : '#f59e0b';
+        ctx.beginPath(); ctx.roundRect(22, 46, Math.max(8, (VW - 118) * xpPct), 7, 4); ctx.fill();
+
+        // Compact evolution hint strip (tiny dots)
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.6)' : '#78716c';
+        ctx.font = '600 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Lv.${level} (×${(LEVEL_MULT[level - 1] * (1 + (shopState.mult || 0) * 0.12)).toFixed(2)})`, 22, 65);
+        if (doubleTimer > 0) {
+          ctx.fillStyle = '#ec4899';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.fillText(`🍮 双倍积分 ${doubleTimer.toFixed(1)}s!`, 125, 65);
+        }
+
+        // Next Ball Preview Box (top right, clear of stage-top-hud)
+        ctx.fillStyle = dark ? 'rgba(30, 41, 59, 0.85)' : 'rgba(255, 255, 255, 0.88)';
+        ctx.strokeStyle = dark ? '#334155' : '#e2d8c8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(VW - 86, 44, 64, 62, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = dark ? '#94a3b8' : '#78716c';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('下一颗', VW - 54, 57);
+        drawBallGraphic(nextTier, VW - 54, 83, Math.min(18, tierRadius(nextTier) * 0.65), 0, 1, timeSec);
+
+        // Animated NPC Visitor peeking on the box rim!
+        if (npcVisitor) {
+          const p = Math.min(1, npcVisitor.timer * 2.5, (npcVisitor.maxTimer - npcVisitor.timer) * 4);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p));
+          ctx.fillStyle = dark ? '#1e293b' : '#ffffff';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(22, 72, 224, 28, 14); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = dark ? '#fde68a' : '#92400e';
+          ctx.font = '700 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(npcVisitor.text, 32, 90);
+          ctx.restore();
+        }
+
+        // Glass Cat-Box Backboard
+        ctx.fillStyle = dark ? 'rgba(15, 23, 42, 0.55)' : 'rgba(255, 255, 255, 0.68)';
+        ctx.beginPath();
+        ctx.roundRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T, [6, 6, 16, 16]);
+        ctx.fill();
+
+        // Subtle vertical cozy glass sheen
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.45)';
+        ctx.fillRect(BOX_L + 10, BOX_T + 8, 12, BOX_B - BOX_T - 24);
+
+        // Danger Line (dashed)
+        const dangerPulse = dangerTimer > 0.15 ? 0.55 + 0.45 * Math.sin(timeSec * 14) : 0.34;
+        ctx.save();
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = dangerTimer > 0.15 ? `rgba(239, 68, 68, ${dangerPulse})` : (dark ? 'rgba(248,113,113,0.3)' : 'rgba(220,38,38,0.28)');
+        ctx.lineWidth = dangerTimer > 0.15 ? 2.6 : 1.6;
+        ctx.beginPath(); ctx.moveTo(BOX_L + 4, DANGER_Y); ctx.lineTo(BOX_R - 4, DANGER_Y); ctx.stroke();
+        ctx.restore();
+
+        if (dangerTimer > 0.2) {
+          const left = Math.max(0, 3.0 - dangerTimer).toFixed(1);
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.roundRect(VW * 0.5 - 52, DANGER_Y - 13, 104, 24, 12); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`⚠️ 超线倒计时 ${left}s`, VW * 0.5, DANGER_Y + 3);
+        }
+
+        // Aiming Drop Guide Line + Holding Cat Paw + Preview Ball
+        if (state === 'playing' && dropCooldown <= 0.08) {
+          const curR = tierRadius(curTier);
+          const ax = clampAim(aimX, curTier);
+
+          // Compute exact landing Y for Lv.2+ laser guide (or soft guide for Lv.1)
+          let landY = BOX_B - curR;
+          for (const b of balls) {
+            const dx = Math.abs(b.x - ax);
+            const sumR = b.r + curR;
+            if (dx < sumR) {
+              const hitY = b.y - Math.sqrt(sumR * sumR - dx * dx);
+              if (hitY < landY && hitY > DROP_Y) landY = hitY;
+            }
+          }
+
+          ctx.save();
+          ctx.setLineDash(level >= 2 ? [5, 5] : [3, 9]);
+          ctx.strokeStyle = level >= 2 ? 'rgba(245, 158, 11, 0.72)' : 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = level >= 2 ? 2.2 : 1.5;
+          ctx.beginPath(); ctx.moveTo(ax, DROP_Y + curR); ctx.lineTo(ax, landY); ctx.stroke();
+          ctx.restore();
+
+          if (level >= 2) {
+            // Landing target halo!
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.42)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(ax, landY, curR, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Cute cat paw holding the ball from above + Lv cosmetics!
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(ax - 11, DROP_Y - curR - 20, 22, 22, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fda4af';
+          ctx.beginPath(); ctx.arc(ax, DROP_Y - curR - 7, 4.5, 0, Math.PI * 2); ctx.fill();
+          if (level >= 2) {
+            ctx.font = '14px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(level >= 6 ? '🌟' : (level >= 4 ? '👑' : '🎀'), ax, DROP_Y - curR - 23);
+          }
+
+          drawBallGraphic(curTier, ax, DROP_Y, curR, 0, 1, timeSec);
+        }
+
+        // Draw all active balls
+        for (const b of balls) {
+          drawBallGraphic(b.tier, b.x, b.y, b.r, b.angle, b.popScale, timeSec);
+        }
+
+        // Glass Cat-Box Wooden Frame Outline (drawn over balls for clean crisp rim)
+        ctx.strokeStyle = dark ? '#7c5c3e' : '#b47b44';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(BOX_L, BOX_T);
+        ctx.lineTo(BOX_L, BOX_B - 12);
+        ctx.quadraticCurveTo(BOX_L, BOX_B, BOX_L + 12, BOX_B);
+        ctx.lineTo(BOX_R - 12, BOX_B);
+        ctx.quadraticCurveTo(BOX_R, BOX_B, BOX_R, BOX_B - 12);
+        ctx.lineTo(BOX_R, BOX_T);
+        ctx.stroke();
+
+        // Sparkle particles
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating Score / Combo Texts
+        for (const f of floatTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+          ctx.font = `900 ${Math.round(15 * f.scale)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+          ctx.restore();
+        }
+
+        // Celebratory Toast Banner
+        if (bannerToast) {
+          const alpha = Math.min(1, bannerToast.timer * 2.2, (bannerToast.maxTimer - bannerToast.timer) * 6);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.fillStyle = bannerToast.color;
+          ctx.beginPath(); ctx.roundRect(26, 204, VW - 52, 34, 17); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(bannerToast.text, VW * 0.5, 225);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 10. UI DOM BINDINGS (HUD, SHOP, RANK, POSTER EXPORT)
+      // ============================================================
+      const elLv = document.getElementById('hud-lv');
+      const elScore = document.getElementById('hud-score');
+      const elCoins = document.getElementById('hud-coins');
+      const elRank = document.getElementById('hud-rank');
+      const elStageHud = document.getElementById('stage-hud');
+      const elLiveRankPill = document.getElementById('live-rank-pill');
+      const elShakeBtn = document.getElementById('btn-shake');
+      const elShakeCnt = document.getElementById('shake-cnt');
+      const elSoundBtn = document.getElementById('btn-sound');
+      const elMenuBtn = document.getElementById('btn-menu');
+      const elOverlay = document.getElementById('overlay');
+      const elOverlayTitle = document.getElementById('overlay-title');
+      const elOverlaySub = document.getElementById('overlay-sub');
+      const elGoSummary = document.getElementById('go-summary');
+      const elBtnStart = document.getElementById('btn-start');
+      const elBtnPoster = document.getElementById('btn-poster');
+      const elBestLine = document.getElementById('best-line');
+      const elShopList = document.getElementById('tab-shop');
+      const elRankList = document.getElementById('tab-rank');
+      const elShopCoinsTab = document.getElementById('shop-coins-tab');
+
+      function updateSoundBtn() {
+        const labels = ['🔇 已静音', '🔔 仅音效', '🔊 配乐+音效'];
+        elSoundBtn.textContent = labels[soundMode];
+      }
+      updateSoundBtn();
+
+      function updateHudDOM() {
+        elLv.textContent = `Lv.${level}`;
+        elScore.textContent = String(score);
+        elCoins.textContent = String(totalCoins);
+        elShopCoinsTab.textContent = String(totalCoins);
+
+        const { rank, nextTarget } = getRankInfo(score);
+        elRank.textContent = `第${rank}名`;
+        if (nextTarget) {
+          const diff = nextTarget.score - score;
+          elLiveRankPill.textContent = `🏆 第 ${rank} 名 · 差 ${diff} 分超 ${nextTarget.name}`;
+        } else {
+          elLiveRankPill.textContent = `👑 全服第 1 名！贴贴传奇！`;
+        }
+
+        elShakeCnt.textContent = String(shakeLeft);
+        elShakeBtn.classList.toggle('empty', shakeLeft <= 0);
+        elBestLine.textContent = `历史最高分：${bestScore} · 累计小鱼干：${totalCoins} 🐟`;
+      }
+
+      function renderShopDOM() {
+        elShopList.innerHTML = '';
+        for (const item of SHOP_ITEMS) {
+          const lv = shopState[item.id] || 0;
+          const maxed = lv >= item.max;
+          const cost = shopCost(item);
+          const row = document.createElement('div');
+          row.className = 'shop-row';
+          row.innerHTML = `
+            <div class="shop-info">
+              <div class="shop-name">${item.icon} ${item.name} <span style="color:var(--primary)">Lv.${lv}/${item.max}</span></div>
+              <div class="shop-desc">${item.desc(lv)}</div>
+            </div>
+            <button type="button" class="buy-btn" ${maxed || totalCoins < cost ? 'disabled' : ''}>
+              ${maxed ? '已满级' : `${cost} 🐟`}
+            </button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            ensureAudio();
+            if (maxed || totalCoins < cost) return;
+            totalCoins -= cost;
+            shopState[item.id] = lv + 1;
+            STORE.set(KEY_COINS, totalCoins);
+            STORE.setJSON(KEY_SHOP, shopState);
+            sfxLevelUp();
+            updateHudDOM();
+            renderShopDOM();
+          });
+          elShopList.appendChild(row);
+        }
+      }
+
+      function renderRankDOM() {
+        const displayScore = state === 'gameover' ? score : Math.max(score, bestScore);
+        const rows = NPC_BOARD.map(r => ({ name: r.name, score: r.score, me: false }));
+        rows.push({ name: '🐾 你（小商小夏搭档）', score: displayScore, me: true });
+        rows.sort((a, b) => b.score - a.score);
+        elRankList.innerHTML = '';
+        rows.forEach((r, idx) => {
+          const d = document.createElement('div');
+          d.className = 'rank-row' + (r.me ? ' me' : '');
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          d.innerHTML = `<span>${medal} ${r.name}</span><span style="font-family:ui-monospace,monospace;font-weight:800">${r.score}</span>`;
+          elRankList.appendChild(d);
+        });
+      }
+
+      // Overlay tabs
+      document.querySelectorAll('.ptab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const t = btn.getAttribute('data-tab');
+          document.getElementById('tab-play').classList.toggle('hidden', t !== 'play');
+          document.getElementById('tab-shop').classList.toggle('hidden', t !== 'shop');
+          document.getElementById('tab-rank').classList.toggle('hidden', t !== 'rank');
+          if (t === 'shop') renderShopDOM();
+          if (t === 'rank') renderRankDOM();
+        });
+      });
+
+      function startGame() {
+        ensureAudio();
+        resetRun();
+        state = 'playing';
+        elOverlay.classList.add('hidden');
+        elStageHud.classList.remove('hidden');
+        elMenuBtn.classList.remove('hidden');
+        syncBgm();
+      }
+
+      function endGame() {
+        state = 'gameover';
+        sfxGameOver();
+        syncBgm();
+        const bonusCoins = Math.max(2, Math.floor(score / 180));
+        runCoins += bonusCoins;
+        totalCoins += bonusCoins;
+        STORE.set(KEY_COINS, totalCoins);
+
+        const maxT = TIERS[maxTierReached] || TIERS[0];
+        const { rank } = getRankInfo(score);
+        elOverlayTitle.textContent = rank <= 3 ? `🏆 太强啦！斩获第 ${rank} 名！` : '📦 纸箱满啦！再来一局！';
+        elOverlaySub.textContent = `最高连击 ${maxCombo} 连 · 达成 Lv.${level} · 最高合成 ${maxT.emoji}${maxT.name}`;
+        document.getElementById('sum-score').textContent = String(score);
+        document.getElementById('sum-maxtier').textContent = `${maxT.emoji} ${maxT.name}`;
+        document.getElementById('sum-coins').textContent = `+${runCoins} 🐟`;
+        elGoSummary.classList.remove('hidden');
+        elBtnStart.textContent = '🐾 再来一局';
+        elBtnPoster.classList.remove('hidden');
+        elStageHud.classList.add('hidden');
+        elOverlay.classList.remove('hidden');
+        updateHudDOM();
+        renderShopDOM();
+        renderRankDOM();
+      }
+
+      // 720x900 PNG Battle Poster Export
+      function exportPoster() {
+        const pc = document.createElement('canvas');
+        pc.width = 720; pc.height = 900;
+        const pctx = pc.getContext('2d');
+        const g = pctx.createLinearGradient(0, 0, 0, 900);
+        g.addColorStop(0, '#1e293b');
+        g.addColorStop(0.58, '#2b4046');
+        g.addColorStop(1, '#5d8172');
+        pctx.fillStyle = g;
+        pctx.fillRect(0, 0, 720, 900);
+
+        // Header pill
+        pctx.fillStyle = '#fef3c7';
+        pctx.beginPath(); pctx.roundRect(180, 56, 360, 44, 22); pctx.fill();
+        pctx.fillStyle = '#92400e';
+        pctx.font = '800 22px system-ui, sans-serif';
+        pctx.textAlign = 'center';
+        pctx.fillText('小商小夏 · 喵喵合成大贴贴', 360, 86);
+
+        // Dual real cat portraits
+        const drawAvatar = (img, cx, cy, rad, ring) => {
+          pctx.save();
+          pctx.beginPath(); pctx.arc(cx, cy, rad, 0, Math.PI * 2); pctx.clip();
+          if (img && img.complete) pctx.drawImage(img, cx - rad, cy - rad, rad * 2, rad * 2);
+          pctx.restore();
+          pctx.strokeStyle = ring; pctx.lineWidth = 7;
+          pctx.beginPath(); pctx.arc(cx, cy, rad, 0, Math.PI * 2); pctx.stroke();
+        };
+        drawAvatar(imgShang, 275, 220, 76, '#f59e0b');
+        drawAvatar(imgXia, 445, 220, 76, '#10b981');
+
+        const { rank } = getRankInfo(score);
+        const maxT = TIERS[maxTierReached] || TIERS[0];
+
+        // Big score card
+        pctx.fillStyle = 'rgba(255,255,255,0.95)';
+        pctx.beginPath(); pctx.roundRect(64, 336, 592, 410, 32); pctx.fill();
+
+        pctx.fillStyle = '#64748b';
+        pctx.font = '700 24px system-ui, sans-serif';
+        pctx.fillText('本局最终得分', 360, 392);
+
+        pctx.fillStyle = '#ea580c';
+        pctx.font = '900 92px ui-monospace, system-ui, sans-serif';
+        pctx.fillText(String(score), 360, 492);
+
+        pctx.fillStyle = '#1f2430';
+        pctx.font = '800 30px system-ui, sans-serif';
+        pctx.fillText(`🏆 全服第 ${rank} 名 · 达到 Lv.${level}`, 360, 562);
+
+        pctx.fillStyle = '#475569';
+        pctx.font = '700 25px system-ui, sans-serif';
+        pctx.fillText(`最高合成：${maxT.emoji} ${maxT.name}   |   最高连击：${maxCombo} 连`, 360, 622);
+
+        pctx.fillStyle = '#0f766e';
+        pctx.font = '700 23px system-ui, sans-serif';
+        pctx.fillText(`本局收获 +${runCoins} 🐟   ·   历史最高 ${bestScore}`, 360, 682);
+
+        // Footer watermark
+        pctx.fillStyle = 'rgba(255,255,255,0.9)';
+        pctx.font = '700 22px system-ui, sans-serif';
+        pctx.fillText(POSTER_WATERMARK, 360, 825);
+        pctx.fillStyle = 'rgba(255,255,255,0.65)';
+        pctx.font = '600 18px system-ui, sans-serif';
+        pctx.fillText('你能合成终极「👑 商夏双猫贴贴王」吗？', 360, 862);
+
+        const a = document.createElement('a');
+        a.download = `robipaw_cat_merge_${score}.png`;
+        a.href = pc.toDataURL('image/png');
+        a.click();
+      }
+
+      // Button events
+      elBtnStart.addEventListener('click', () => {
+        if (state === 'paused') {
+          state = 'playing';
+          elOverlay.classList.add('hidden');
+          elStageHud.classList.remove('hidden');
+          syncBgm();
+        } else {
+          startGame();
+        }
+      });
+      elBtnPoster.addEventListener('click', exportPoster);
+      elShakeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudio();
+        triggerBoxShake();
+      });
+      elSoundBtn.addEventListener('click', () => {
+        ensureAudio();
+        soundMode = (soundMode + 1) % 3;
+        STORE.set(KEY_SOUND, soundMode);
+        updateSoundBtn();
+        syncBgm();
+        if (soundMode > 0) playTone(660, 0.08, 'sine', 0.16);
+      });
+      elMenuBtn.addEventListener('click', () => {
+        if (state === 'playing') {
+          state = 'paused';
+          syncBgm();
+          elOverlayTitle.textContent = '⏸ 游戏已暂停';
+          elOverlaySub.textContent = '逛逛小鱼干商店或看看排行榜，随时继续！';
+          elGoSummary.classList.add('hidden');
+          elBtnStart.textContent = '▶ 继续游戏';
+          elBtnPoster.classList.add('hidden');
+          elOverlay.classList.remove('hidden');
+          renderShopDOM();
+          renderRankDOM();
+        }
+      });
+
+      // Pointer Controls (Mobile Touch + Mouse)
+      let dragging = false;
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        if (state !== 'playing') return;
+        dragging = true;
+        aimX = clampAim(clientToVirtualX(e.clientX), curTier);
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (state !== 'playing') return;
+        if (dragging || e.pointerType === 'mouse') {
+          aimX = clampAim(clientToVirtualX(e.clientX), curTier);
+        }
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!dragging || state !== 'playing') return;
+        dragging = false;
+        aimX = clampAim(clientToVirtualX(e.clientX), curTier);
+        dropCurrentBall();
+      });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+      // Keyboard Controls (Desktop)
+      const keys = {};
+      window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (state !== 'playing') {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            if (state === 'start' || state === 'gameover') startGame();
+          }
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'Enter') {
+          e.preventDefault();
+          ensureAudio();
+          dropCurrentBall();
+        } else if (e.code === 'KeyS') {
+          ensureAudio();
+          triggerBoxShake();
+        }
+      });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      // Main RAF Loop
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) * 0.001));
+        lastTime = now;
+        if (state === 'playing') {
+          if (keys['ArrowLeft'] || keys['KeyA']) aimX = clampAim(aimX - 270 * dt, curTier);
+          if (keys['ArrowRight'] || keys['KeyD']) aimX = clampAim(aimX + 270 * dt, curTier);
+        }
+        update(dt);
+        render(now);
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize UI
+      updateHudDOM();
+      renderShopDOM();
+      renderRankDOM();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
