@@ -1048,49 +1048,25 @@
           ctx.restore();
         }
 
-        // 10. PURE CANVAS START / VICTORY / GAMEOVER SCREENS
+        // 10. PURE CANVAS START (Issue #7: Big Title + Giant Start Button only, tap anywhere!)
         if (state === 'start') {
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
           ctx.fillRect(0, 48, VW, VH - 48);
 
-          // Card Container
-          ctx.fillStyle = 'rgba(26, 35, 54, 0.96)';
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(18, 92, VW - 36, 560, 24); ctx.fill(); ctx.stroke();
+          // Tap anywhere below top bar starts immediately!
+          registerBtn('start_anywhere', 0, 48, VW, VH - 48, () => { initStage(0, false); });
 
-          // Twin real cat portraits
-          drawPhotoAvatar(imgShang, VW * 0.5 - 46, 162, 38, '#f59e0b');
-          drawPhotoAvatar(imgXia,   VW * 0.5 + 46, 162, 38, '#10b981');
+          // Clean minimal floating card
+          ctx.fillStyle = 'rgba(26, 35, 54, 0.94)';
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(38, 240, VW - 76, 236, 26); ctx.fill(); ctx.stroke();
 
-          ctx.fillStyle = '#ffffff'; ctx.font = '900 24px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('小商小夏 · 猫群大冲锋', VW * 0.5, 226);
-          ctx.fillStyle = '#fde68a'; ctx.font = '700 13px system-ui, sans-serif';
-          ctx.fillText('单指左右拖动猫群 · 穿 ×2/×3 门滚雪球冲垮罐头堡！', VW * 0.5, 254);
+          ctx.fillStyle = '#ffffff'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('小商小夏 · 猫群大冲锋', VW * 0.5, 314);
 
-          // Quick visual preview pills
-          const pills = ['🚪 选门暴增/暴跌', '🍡 团团/橘座/布丁NPC', '🏰 冲垮罐头Boss'];
-          pills.forEach((txt, i) => {
-            const px = 28 + i * 124;
-            ctx.fillStyle = 'rgba(255,255,255,0.1)';
-            ctx.beginPath(); ctx.roundRect(px, 276, 116, 26, 13); ctx.fill();
-            ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10px system-ui, sans-serif';
-            ctx.fillText(txt, px + 58, 289);
-          });
-
-          // Interactive 4-item Upgrade Shop (all Canvas!)
-          drawShopStrip(336);
-
-          // Primary Play CTA
-          drawCanvasButton('btn_start', 34, 466, VW - 68, 56, '🐾 率领猫群冲锋！', '#f59e0b', '#ea580c', '#ffffff', 18, () => {
+          drawCanvasButton('btn_start', 64, 374, VW - 128, 64, '🐾 开始游戏', '#f59e0b', '#ea580c', '#ffffff', 22, () => {
             initStage(0, false);
           });
-
-          ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(`历史最高分：${bestScore}   ·   累计小鱼干：${totalCoins} 🐟`, VW * 0.5, 548);
-          ctx.fillStyle = '#cbd5e1'; ctx.font = '600 11px system-ui, sans-serif';
-          ctx.fillText('📱 单指左右拖动即可控制 · 差一点没打爆可分享复活 +50 只猫！', VW * 0.5, 580);
-          ctx.fillStyle = '#6ee7b7'; ctx.font = '700 11px system-ui, sans-serif';
-          ctx.fillText('robipaw.com · 100% 零外链纯正猫游', VW * 0.5, 616);
         } else if (state === 'victory' || state === 'gameover') {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
           ctx.fillRect(0, 48, VW, VH - 48);

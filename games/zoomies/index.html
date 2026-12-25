@@ -184,6 +184,50 @@
     @media (prefers-color-scheme: dark) {
       .revive-note { color: #34d399; }
     }
+  
+    /* === Issue #7: Ultra-Clean Start & Pause Screen (Big Title + Giant Button Only) === */
+    #overlay.simple-mode { cursor: pointer; }
+    #overlay.simple-mode > div {
+      padding: 26px 22px !important;
+      gap: 20px !important;
+      max-width: 316px !important;
+      text-align: center !important;
+    }
+    #overlay.simple-mode > div > *:not(.keep-in-simple) {
+      display: none !important;
+    }
+    #overlay.simple-mode #overlay-sub,
+    #overlay.simple-mode #overlay-subtitle,
+    #overlay.simple-mode .cat-avatars,
+    #overlay.simple-mode .title-box p,
+    #overlay.simple-mode img,
+    #overlay.simple-mode #btn-poster,
+    #overlay.simple-mode #btn-revive,
+    #overlay.simple-mode #revive-note {
+      display: none !important;
+    }
+    #overlay.simple-mode .cat-header,
+    #overlay.simple-mode .title-box,
+    #overlay.simple-mode .text-left {
+      display: block !important;
+      text-align: center !important;
+      width: 100% !important;
+    }
+    #overlay.simple-mode #overlay-title {
+      font-size: 24px !important;
+      line-height: 1.3 !important;
+      font-weight: 900 !important;
+      text-align: center !important;
+      margin: 0 !important;
+    }
+    #overlay.simple-mode #btn-start {
+      min-height: 58px !important;
+      font-size: 19px !important;
+      font-weight: 900 !important;
+      border-radius: 16px !important;
+      width: 100% !important;
+      letter-spacing: 0.03em;
+    }
   </style>
 </head>
 <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
@@ -758,7 +802,34 @@
         soundLabel.textContent = m === 'all' ? '🔊 配乐+音效' : m === 'sfx' ? '🔔 仅音效' : '🔇 已静音';
       }
 
+      
+      // === Issue #7: Keep Start & Pause ultra-clean (Title + Big Start Button only, tap anywhere) ===
+      function syncSimpleOverlay(isSimple) {
+        const ov = document.getElementById('overlay');
+        if (!ov) return;
+        const card = ov.firstElementChild;
+        if (card) {
+          Array.from(card.children).forEach(ch => {
+            const keep = !!(ch.querySelector && (ch.querySelector('#overlay-title') || ch.querySelector('#btn-start')));
+            ch.classList.toggle('keep-in-simple', keep);
+          });
+        }
+        ov.classList.toggle('simple-mode', !!isSimple);
+      }
+      (function bindSimpleOverlayTap() {
+        const ov = document.getElementById('overlay');
+        const st = document.getElementById('btn-start');
+        if (ov && st) {
+          ov.addEventListener('click', e => {
+            if (ov.classList.contains('simple-mode') && !e.target.closest('button, a')) {
+              st.click();
+            }
+          });
+        }
+      })();
+
       function showOverlay(mode) {
+        syncSimpleOverlay(mode === 'ready' || mode === 'paused');
         if (btnRevive) btnRevive.classList.toggle('hidden', mode !== 'gameover' || reviveUsed);
         if (reviveNote) { reviveNote.classList.toggle('hidden', mode !== 'gameover' || reviveUsed); if (mode !== 'gameover') reviveNote.textContent = ''; }
         if (mode === 'none') {
@@ -1556,6 +1627,7 @@
       window.addEventListener('resize', resizeCanvas);
 
       detectTheme(); syncSoundUI(); syncShopUI(); resizeCanvas(); syncHUD(); showOverlay('ready');
+      syncSimpleOverlay(true);
       requestAnimationFrame(loop);
     })();
   </script>
