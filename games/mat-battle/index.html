@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小商小夏 · 垫上大作战</title>
+  <link rel="icon" href="/favicon.svg" />
+  <style>
+    :root {
+      --background: #f6f4ef;
+      --foreground: #1f2430;
+      --muted-foreground: #667085;
+      --card: #ffffff;
+      --card-border: #e3ded4;
+      --border: #d5cfc3;
+      --primary: #e59a2d;
+      --primary-foreground: #ffffff;
+      --secondary: #fef3c7;
+      --secondary-foreground: #92400e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121622;
+        --foreground: #f2f4f8;
+        --muted-foreground: #9aa3b8;
+        --card: #1c2233;
+        --card-border: #2c354c;
+        --border: #36415c;
+        --primary: #f5b942;
+        --primary-foreground: #18130e;
+        --secondary: #2e2618;
+        --secondary-foreground: #fde68a;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden;
+      overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none;
+      background: var(--background); color: var(--foreground);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      height: 100dvh; display: flex; flex-direction: column; max-width: 780px; margin: 0 auto;
+      padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 8px);
+    }
+    .app-shell { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px 0 4px; }
+    #stage-wrap { flex: 1 1 0%; min-height: 0; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .relative { position: relative; } .absolute { position: absolute; } .inset-0 { inset: 0; }
+    .top-2 { top: 8px; } .left-2 { left: 8px; } .right-2 { right: 8px; }
+    .z-10 { z-index: 10; } .z-20 { z-index: 20; }
+    .flex { display: flex; } .inline-flex { display: inline-flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; } .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; } .justify-center { justify-content: center; } .justify-between { justify-content: space-between; }
+    .grid { display: grid; } .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .min-w-0 { min-width: 0; } .w-full { width: 100%; } .max-w-sm { max-width: 360px; }
+    .w-10 { width: 40px; } .h-10 { height: 40px; } .w-2\.5 { width: 10px; } .h-2\.5 { height: 10px; }
+    .gap-0\.5 { gap: 2px; } .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; }
+    .gap-x-2 { column-gap: 8px; } .gap-y-0\.5 { row-gap: 2px; } .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-0\.5 > * + * { margin-top: 2px; } .space-y-1 > * + * { margin-top: 4px; } .space-y-2 > * + * { margin-top: 8px; }
+    .p-2\.5 { padding: 10px; } .px-1\.5 { padding-left: 6px; padding-right: 6px; } .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; } .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-3\.5 { padding-left: 14px; padding-right: 14px; } .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 9px; padding-bottom: 9px; } .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .pb-1 { padding-bottom: 4px; } .pb-2 { padding-bottom: 6px; }
+    #touch-bar { bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 18px)); right: 16px; left: 16px; justify-content: space-between; pointer-events: none; }
+    #touch-bar button { pointer-events: auto; padding: 10px 18px; font-size: 14px; }
+    .rounded { border-radius: 6px; } .rounded-md { border-radius: 8px; } .rounded-lg { border-radius: 10px; }
+    .rounded-xl { border-radius: 14px; } .rounded-2xl { border-radius: 18px; } .rounded-full { border-radius: 9999px; }
+    .overflow-hidden { overflow: hidden; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .select-none { user-select: none; } .cursor-pointer { cursor: pointer; } .pointer-events-none { pointer-events: none; }
+    .object-cover { object-fit: cover; } .text-center { text-align: center; } .text-left { text-align: left; }
+    .text-xs { font-size: 12px; line-height: 1.4; } .text-sm { font-size: 14px; line-height: 1.4; }
+    .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; } .tabular-nums { font-variant-numeric: tabular-nums; }
+    .leading-none { line-height: 1; } .leading-tight { line-height: 1.25; } .tracking-tight { letter-spacing: -0.015em; }
+    .opacity-0 { opacity: 0; } .opacity-25 { opacity: 0.25; } .opacity-90 { opacity: 0.9; } .opacity-95 { opacity: 0.95; } .opacity-100 { opacity: 1; }
+    .shadow-sm { box-shadow: 0 2px 6px rgba(0,0,0,0.12); } .shadow-lg { box-shadow: 0 10px 28px rgba(0,0,0,0.18); }
+    .backdrop-blur-md { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); } .transition-opacity { transition: opacity 0.2s ease; }
+    .border { border: 1px solid var(--border); } .border-2 { border-width: 2px; border-style: solid; } .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-amber-400 { border-color: #fbbf24; } .border-emerald-400 { border-color: #34d399; }
+    .border-\[var\(--border\)\] { border-color: var(--border); } .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); } .bg-\[var\(--primary\)\] { background-color: var(--primary); border: none; }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); } .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); } .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .sm\:flex { display: flex; } @media (max-width: 440px) { .sm\:flex { display: none; } }
+    .back-pill { display: inline-flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-size: 12px; font-weight: 600; }
+    #game-canvas { touch-action: none; display: block; width: 100%; height: 100%; cursor: pointer; }
+    .chip-btn, .btn-chip { transition: transform 0.12s ease, opacity 0.15s ease; }
+    .chip-btn:active, .btn-chip:active { transform: scale(0.95); }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="app-shell min-w-0">
+    <!-- Single Compact HUD Row -->
+    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="back-pill" title="返回 RobiPaw 大厅">← 大厅</a>
+        <div id="hud-hearts" class="flex items-center gap-0.5 select-none" aria-label="生命值"></div>
+        <span id="hud-lv" class="font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Lv.1</span>
+        <div class="flex items-center gap-1">
+          <span class="text-[var(--muted-foreground)]">分</span>
+          <span id="hud-score" class="font-mono font-semibold tabular-nums text-sm text-[var(--foreground)]">0</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-1">
+          <span class="text-[var(--muted-foreground)]">🐟</span>
+          <span id="hud-coins" class="font-mono tabular-nums text-[var(--foreground)]">0</span>
+        </div>
+        <span id="hud-rank" class="font-mono font-semibold tabular-nums text-[var(--muted-foreground)]">第8名</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-mode" type="button" class="chip-btn inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer" title="切换单人双控或双人同屏">
+          <span id="mode-label">单人双控</span>
+        </button>
+        <button id="btn-sound" type="button" class="chip-btn inline-flex items-center justify-center px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer" title="切换音效与配乐">
+          <span id="sound-label">🔊 配乐+音效</span>
+        </button>
+        <button id="btn-pause" type="button" class="chip-btn hidden inline-flex items-center justify-center px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer">
+          暂停
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage -->
+    <div id="stage-wrap" class="relative w-full h-[364px] rounded-xl overflow-hidden border border-[var(--card-border)] select-none">
+      <canvas id="game-canvas" aria-label="小商小夏垫上大作战游戏画布"></canvas>
+
+      <!-- Live Overtake Rank Bar -->
+      <div id="live-rank-bar" class="hidden absolute top-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none z-10">
+        <div id="live-rank-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold border border-[var(--card-border)] shadow-sm backdrop-blur-md truncate">
+          🏆 第 8 名 · 差 100 分超 🫘豆豆
+        </div>
+        <span id="hud-sync" class="hidden px-2 py-1 rounded-full text-xs font-mono font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] shadow-sm shrink-0">默契 x2</span>
+      </div>
+
+      <!-- Start / Pause / Game Over Overlay -->
+      <div id="overlay" class="absolute inset-0 flex flex-col items-center justify-center p-2.5 text-center transition-opacity duration-200 z-20">
+        <div id="overlay-card" class="max-w-sm w-full rounded-2xl px-3.5 py-3 border border-[var(--card-border)] shadow-lg backdrop-blur-md space-y-2">
+          <div class="flex items-center justify-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <img id="img-shang" alt="小商" class="w-10 h-10 rounded-full object-cover border-2 border-amber-400 shadow-sm shrink-0" src="data:image/jpeg;base64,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" />
+              <img id="img-xia" alt="小夏" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-400 shadow-sm shrink-0" src="data:image/jpeg;base64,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" />
+            </div>
+            <div class="text-left leading-tight">
+              <h1 id="overlay-title" class="text-sm font-bold tracking-tight text-[var(--foreground)]">小商小夏 · 垫上大作战</h1>
+              <p id="overlay-subtitle" class="text-xs text-[var(--muted-foreground)]">双猫拍球 · 商进夏躲 · 升级冲榜</p>
+            </div>
+          </div>
+
+          <!-- Settlement Leaderboard -->
+          <div id="board-wrap" class="hidden text-left rounded-xl border border-[var(--card-border)] px-2.5 py-1.5 space-y-1 text-xs">
+            <div class="flex items-center justify-between font-bold text-[var(--foreground)] pb-1 border-b border-[var(--card-border)]">
+              <span id="board-title">🏆 本局排行榜</span>
+              <span id="board-lv" class="font-mono text-[var(--muted-foreground)]">Lv.1</span>
+            </div>
+            <div id="board-rows" class="space-y-0.5 font-mono tabular-nums"></div>
+          </div>
+
+          <!-- Cross-Run Fish Coin Upgrade Shop -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span>小鱼干养成（跨局永久生效）</span>
+              <span class="font-mono font-semibold text-[var(--foreground)]">🐟 <span id="shop-coins">0</span></span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <button id="upg-speed" type="button" class="chip-btn rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 py-1 text-center cursor-pointer">
+                <div class="font-semibold text-[var(--foreground)]">⚡ 移速</div>
+                <div id="upg-speed-meta" class="text-[var(--muted-foreground)] font-mono">Lv.1 · 20🐟</div>
+              </button>
+              <button id="upg-magnet" type="button" class="chip-btn rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 py-1 text-center cursor-pointer">
+                <div class="font-semibold text-[var(--foreground)]">🧲 吸鱼</div>
+                <div id="upg-magnet-meta" class="text-[var(--muted-foreground)] font-mono">Lv.1 · 20🐟</div>
+              </button>
+              <button id="upg-shield" type="button" class="chip-btn rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 py-1 text-center cursor-pointer">
+                <div class="font-semibold text-[var(--foreground)]">💖 护盾</div>
+                <div id="upg-shield-meta" class="text-[var(--muted-foreground)] font-mono">Lv.1 · 25🐟</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="overlay-legend" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-[var(--muted-foreground)]">
+            <span>🧶 双猫拍球</span>
+            <span>📷 商进夏躲</span>
+            <span>🍊 橘座罐头雨</span>
+            <span>🍮 布丁双倍</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-start" type="button" class="chip-btn flex-1 py-2 px-4 rounded-xl font-semibold text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shadow-sm">
+              开始垫上玩耍
+            </button>
+            <button id="btn-poster" type="button" class="chip-btn hidden py-2 px-3 rounded-xl font-semibold text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer shadow-sm shrink-0">
+              📸 存海报
+            </button>
+          </div>
+
+          <p id="controls-hint" class="text-xs text-[var(--muted-foreground)]">
+            滑动移动 · 按住分开站位(护两边/躲镜头) · 点击或空格飞扑
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- DOM ----------
+      const stageWrap = document.getElementById('stage-wrap');
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const hudHearts = document.getElementById('hud-hearts');
+      const hudLv = document.getElementById('hud-lv');
+      const hudScore = document.getElementById('hud-score');
+      const hudCoins = document.getElementById('hud-coins');
+      const hudRank = document.getElementById('hud-rank');
+      const hudSync = document.getElementById('hud-sync');
+      const btnMode = document.getElementById('btn-mode');
+      const modeLabel = document.getElementById('mode-label');
+      const btnSound = document.getElementById('btn-sound');
+      const soundLabel = document.getElementById('sound-label');
+      const btnPause = document.getElementById('btn-pause');
+
+      const liveRankBar = document.getElementById('live-rank-bar');
+      const liveRankPill = document.getElementById('live-rank-pill');
+
+      const overlay = document.getElementById('overlay');
+      const overlayCard = document.getElementById('overlay-card');
+      const overlayTitle = document.getElementById('overlay-title');
+      const overlaySubtitle = document.getElementById('overlay-subtitle');
+      const boardWrap = document.getElementById('board-wrap');
+      const boardTitle = document.getElementById('board-title');
+      const boardLv = document.getElementById('board-lv');
+      const boardRows = document.getElementById('board-rows');
+      const shopCoins = document.getElementById('shop-coins');
+      const upgSpeedBtn = document.getElementById('upg-speed');
+      const upgSpeedMeta = document.getElementById('upg-speed-meta');
+      const upgMagnetBtn = document.getElementById('upg-magnet');
+      const upgMagnetMeta = document.getElementById('upg-magnet-meta');
+      const upgShieldBtn = document.getElementById('upg-shield');
+      const upgShieldMeta = document.getElementById('upg-shield-meta');
+      const overlayLegend = document.getElementById('overlay-legend');
+      const btnStart = document.getElementById('btn-start');
+      const btnPoster = document.getElementById('btn-poster');
+      const controlsHint = document.getElementById('controls-hint');
+      const imgShang = document.getElementById('img-shang');
+      const imgXia = document.getElementById('img-xia');
+
+      // ---------- Safe Storage & Persistent Upgrades ----------
+      function loadStore(k, def) { try { const v = localStorage.getItem(k); return v !== null ? v : def; } catch (_) { return def; } }
+      function saveStore(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }
+
+      let totalCoins = parseInt(loadStore('sx_cats_coins', '0'), 10) || 0;
+      let bestScore = parseInt(loadStore('sx_cats_best', '0'), 10) || 0;
+      let upg = {
+        speed: Math.min(5, Math.max(1, parseInt(loadStore('sx_cats_u_spd', '1'), 10) || 1)),
+        magnet: Math.min(5, Math.max(1, parseInt(loadStore('sx_cats_u_mag', '1'), 10) || 1)),
+        shield: Math.min(5, Math.max(1, parseInt(loadStore('sx_cats_u_shd', '1'), 10) || 1))
+      };
+      function upgCost(t) { return (t === 'shield' ? 25 : 20) * upg[t]; }
+
+      // ---------- NPC Leaderboard & Levels ----------
+      const NPC_BOARD = [
+        { id: 'doudou', icon: '🫘', name: '豆豆', score: 100, quip: '豆豆：两只奶牛猫配合太默契啦！' },
+        { id: 'naitang', icon: '🍬', name: '奶糖', score: 240, quip: '奶糖：小商抢镜好会摆Pose！' },
+        { id: 'tuantuan', icon: '🍡', name: '团团', score: 420, quip: '团团：毛线球居然能接力拍！' },
+        { id: 'buding', icon: '🍮', name: '布丁', score: 680, quip: '布丁：不愧是垫上兄妹档~' },
+        { id: 'juzuo', icon: '🍊', name: '橘座', score: 1050, quip: '橘座：居然连本橘座都被超了！' },
+        { id: 'miaowang', icon: '👑', name: '营业猫王', score: 1550, quip: '营业猫王：垫上新王者诞生！' },
+        { id: 'galaxy', icon: '🌟', name: '双猫传奇', score: 2250, quip: '双猫传奇：小商小夏制霸灰绿垫！' }
+      ];
+
+      const LEVEL_STEPS = [
+        { lv: 1, min: 0, title: '垫上萌新' },
+        { lv: 2, min: 120, title: '默契兄妹' },
+        { lv: 3, min: 300, title: '排球小将' },
+        { lv: 4, min: 560, title: '抢镜达人' },
+        { lv: 5, min: 920, title: '贴贴冠军' },
+        { lv: 6, min: 1400, title: '窗台猫王' },
+        { lv: 7, min: 2050, title: '双猫传奇' }
+      ];
+
+      // ---------- Web Audio SFX & Cozy BGM Engine ----------
+      const Sound = (() => {
+        let ac = null, master = null, noiseBuf = null;
+        let mode = loadStore('sx_cats_sound_mode', 'all');
+        if (!['all', 'sfx', 'mute'].includes(mode)) mode = 'all';
+        let bgmTimer = null, bgmStep = 0, bgmPlaying = false, bgmFever = false;
+
+        const MELODY = [
+          523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+          523.25, 587.33, 659.25, 783.99, 659.25, 0,      587.33, 0,
+          698.46, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 880.00,
+          1046.5, 880.00, 783.99, 659.25, 587.33, 659.25, 523.25, 0
+        ];
+        const BASS = [
+          130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0,
+          130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0,
+          174.61, 0, 220.00, 0, 130.81, 0, 196.00, 0,
+          146.83, 0, 196.00, 0, 130.81, 0, 196.00, 0
+        ];
+
+        function initContext() {
+          if (!ac) {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return null;
+            ac = new C();
+            const comp = ac.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-12, ac.currentTime); comp.ratio.setValueAtTime(6, ac.currentTime);
+            master = ac.createGain(); master.gain.setValueAtTime(0.88, ac.currentTime);
+            master.connect(comp); comp.connect(ac.destination);
+            const len = Math.floor(ac.sampleRate * 0.25);
+            noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          return ac;
+        }
+        function unlock() {
+          const a = initContext(); if (!a) return;
+          if (a.state === 'suspended') a.resume().catch(() => {});
+          try { const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } catch (_) {}
+        }
+        function runAudio(fn) {
+          if (mode === 'mute') return;
+          const a = initContext(); if (!a) return;
+          if (a.state === 'suspended') a.resume().then(() => fn(a)).catch(() => {}); else fn(a);
+        }
+        function tone(a, f0, f1, dur, type = 'triangle', peak = 0.26, delay = 0) {
+          const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+          o.type = type; o.frequency.setValueAtTime(Math.max(40, f0), t);
+          if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.025);
+        }
+        function noiseBurst(a, dur, filterFreq, peak = 0.22, delay = 0, q = 1.2) {
+          if (!noiseBuf) return;
+          const t = a.currentTime + delay, src = a.createBufferSource(); src.buffer = noiseBuf;
+          const flt = a.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(filterFreq, t); flt.Q.setValueAtTime(q, t);
+          const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(flt); flt.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.02);
+        }
+        function synthMeow(a, fLow, fPeak, fEnd, formLow, formHigh, dur, peak = 0.28, delay = 0) {
+          const t = a.currentTime + delay, o = a.createOscillator(), o2 = a.createOscillator(), flt = a.createBiquadFilter(), g = a.createGain(), g2 = a.createGain();
+          o.type = 'sawtooth'; o2.type = 'triangle';
+          o.frequency.setValueAtTime(fLow, t); o.frequency.exponentialRampToValueAtTime(fPeak, t + dur * 0.32); o.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
+          o2.frequency.setValueAtTime(fLow * 2, t); o2.frequency.exponentialRampToValueAtTime(fPeak * 2, t + dur * 0.32); o2.frequency.exponentialRampToValueAtTime(fEnd * 2, t + dur);
+          flt.type = 'bandpass'; flt.Q.setValueAtTime(3.2, t); flt.frequency.setValueAtTime(formLow, t); flt.frequency.exponentialRampToValueAtTime(formHigh, t + dur * 0.35); flt.frequency.exponentialRampToValueAtTime(formLow * 0.9, t + dur);
+          g2.gain.setValueAtTime(0.32, t);
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + dur * 0.14); g.gain.setValueAtTime(peak * 0.85, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(flt); o2.connect(g2); g2.connect(flt); flt.connect(g); g.connect(master);
+          o.start(t); o2.start(t); o.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+        }
+        function tickBgm() {
+          if (!bgmPlaying || mode !== 'all') return;
+          const a = initContext();
+          if (a && a.state === 'running') {
+            const idx = bgmStep % MELODY.length, mNote = MELODY[idx], bNote = BASS[idx], mult = bgmFever ? 1.122 : 1.0;
+            if (mNote > 0) { tone(a, mNote * mult, mNote * mult, 0.19, 'triangle', 0.085, 0); tone(a, mNote * mult * 2, mNote * mult * 2, 0.07, 'sine', 0.026, 0); }
+            if (bNote > 0) tone(a, bNote * mult, bNote * mult, 0.24, 'sine', 0.08, 0);
+            if (idx % 2 === 1) noiseBurst(a, 0.03, 5200, 0.024, 0, 2.5);
+            bgmStep += 1;
+          }
+          bgmTimer = setTimeout(tickBgm, bgmFever ? 195 : 235);
+        }
+        function startBgm() { if (mode !== 'all' || bgmPlaying) return; bgmPlaying = true; clearTimeout(bgmTimer); tickBgm(); }
+        function stopBgm() { bgmPlaying = false; clearTimeout(bgmTimer); bgmTimer = null; }
+
+        return {
+          unlock, getMode: () => mode, setFever(v) { bgmFever = v; }, startBgm, stopBgm,
+          cycleMode() {
+            unlock(); mode = mode === 'all' ? 'sfx' : mode === 'sfx' ? 'mute' : 'all';
+            saveStore('sx_cats_sound_mode', mode);
+            if (mode === 'all' && state === 'playing') startBgm(); else stopBgm();
+            if (mode !== 'mute') this.meowDuo();
+            return mode;
+          },
+          meowDuo() { runAudio(a => { synthMeow(a, 390, 600, 360, 760, 1500, 0.20, 0.28, 0); synthMeow(a, 560, 860, 540, 1020, 1950, 0.18, 0.26, 0.18); }); },
+          pounce() { runAudio(a => { tone(a, 240, 620, 0.13, 'sine', 0.24, 0); }); },
+          land() { runAudio(a => tone(a, 140, 75, 0.07, 'sine', 0.15, 0)); },
+          snack(combo, alt) { runAudio(a => { const sc = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]; const f = sc[Math.min(sc.length - 1, Math.max(0, combo - 1))]; tone(a, f, f * 1.02, 0.15, 'triangle', 0.27, 0); if (alt) tone(a, f * 1.5, f * 1.52, 0.17, 'triangle', 0.22, 0.06); }); },
+          can() { runAudio(a => { noiseBurst(a, 0.04, 3400, 0.22, 0, 2); tone(a, 587.33, 587.33, 0.12, 'triangle', 0.26, 0.03); tone(a, 783.99, 1046.5, 0.18, 'triangle', 0.28, 0.10); }); },
+          milk() { runAudio(a => { tone(a, 440, 660, 0.10, 'sine', 0.25, 0); tone(a, 880, 1174.6, 0.20, 'triangle', 0.26, 0.12); }); },
+          volley() { runAudio(a => { tone(a, 340, 760, 0.15, 'sine', 0.30, 0); tone(a, 680, 1020, 0.14, 'triangle', 0.22, 0.07); }); },
+          volleyScore() { runAudio(a => { [659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => tone(a, f, f * 1.03, 0.16, 'triangle', 0.26, idx * 0.05)); synthMeow(a, 520, 820, 560, 960, 1820, 0.18, 0.22, 0.16); }); },
+          cameraAlert() { runAudio(a => { tone(a, 988, 988, 0.06, 'sine', 0.19, 0); tone(a, 1318.5, 1318.5, 0.08, 'sine', 0.21, 0.09); }); },
+          shutter() { runAudio(a => { noiseBurst(a, 0.055, 2800, 0.34, 0, 1.0); tone(a, 1400, 260, 0.05, 'square', 0.14, 0); }); },
+          perfectPhoto() { runAudio(a => { noiseBurst(a, 0.055, 2800, 0.34, 0, 1.0); [587.33, 783.99, 1046.5, 1318.5].forEach((f, idx) => tone(a, f, f * 1.02, 0.16, 'triangle', 0.26, 0.07 + idx * 0.055)); synthMeow(a, 420, 640, 410, 800, 1560, 0.18, 0.24, 0.24); }); },
+          shyHide() { runAudio(a => { noiseBurst(a, 0.045, 2800, 0.26, 0, 1.1); synthMeow(a, 720, 960, 480, 1150, 2000, 0.17, 0.25, 0.05); }); },
+          fever() { runAudio(a => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(a, f, f * 1.04, 0.18, 'triangle', 0.26, i * 0.055)); }); },
+          npcGift() { runAudio(a => { tone(a, 659.25, 880, 0.12, 'triangle', 0.26, 0); tone(a, 880, 1318.5, 0.18, 'triangle', 0.26, 0.09); }); },
+          levelUp() { runAudio(a => { [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, i) => tone(a, f, f * 1.02, 0.17, 'triangle', 0.26, i * 0.05)); }); },
+          overtake() { runAudio(a => { tone(a, 783.99, 1046.5, 0.11, 'triangle', 0.25, 0); tone(a, 1046.5, 1567.98, 0.17, 'triangle', 0.26, 0.08); }); },
+          upgradeBuy() { runAudio(a => { tone(a, 587.33, 880, 0.1, 'triangle', 0.25, 0); tone(a, 880, 1174.66, 0.15, 'triangle', 0.27, 0.08); }); },
+          shieldSave() { runAudio(a => { tone(a, 340, 880, 0.18, 'sine', 0.28, 0); tone(a, 680, 1318.5, 0.18, 'triangle', 0.24, 0.06); }); },
+          bubblePop() { runAudio(a => tone(a, 240, 860, 0.06, 'sine', 0.18, 0)); },
+          hurt() { runAudio(a => { tone(a, 260, 900, 0.055, 'sine', 0.22, 0); tone(a, 380, 130, 0.22, 'sawtooth', 0.20, 0.03); synthMeow(a, 620, 320, 220, 900, 500, 0.24, 0.26, 0.05); }); },
+          gameOver() { stopBgm(); runAudio(a => { tone(a, 440, 392, 0.18, 'triangle', 0.24, 0); tone(a, 392, 329.6, 0.20, 'triangle', 0.24, 0.17); tone(a, 329.6, 261.6, 0.34, 'triangle', 0.25, 0.35); }); }
+        };
+      })();
+
+      // ---------- Theme ----------
+      let isLightTheme = false;
+      function detectTheme() {
+        const root = document.documentElement;
+        if (root.classList.contains('light')) isLightTheme = true;
+        else if (root.classList.contains('dark')) isLightTheme = false;
+        else {
+          const bg = getComputedStyle(root).getPropertyValue('--background').trim();
+          const m = bg.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+          if (m) isLightTheme = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255 > 0.5;
+          else if (bg.startsWith('#') && (bg.length === 7 || bg.length === 4)) {
+            let h = bg.slice(1); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+            isLightTheme = (0.299 * parseInt(h.slice(0, 2), 16) + 0.587 * parseInt(h.slice(2, 4), 16) + 0.114 * parseInt(h.slice(4, 6), 16)) / 255 > 0.5;
+          } else isLightTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        }
+        overlayCard.style.backgroundColor = isLightTheme ? 'rgba(255, 253, 248, 0.92)' : 'rgba(20, 24, 36, 0.90)';
+        liveRankPill.style.backgroundColor = isLightTheme ? 'rgba(255, 252, 246, 0.88)' : 'rgba(22, 27, 40, 0.86)';
+        liveRankPill.style.color = isLightTheme ? '#1f2430' : '#f2f4f8';
+      }
+
+      // ---------- State ----------
+      let W = 600, H = 364, DPR = Math.min(window.devicePixelRatio || 1, 2);
+      let MAT_H = 62;
+
+      let state = 'ready', twoPlayer = false;
+      let score = 0, runCoins = 0, hearts = 3;
+      const MAX_HEARTS = 3;
+      let currentLv = 1, currentRank = 8, overtakenIds = new Set();
+      let syncCombo = 0, maxSync = 0, perfectPhotos = 0, lastCatcher = null;
+      let matMeter = 0, feverTimer = 0, blessTimer = 0, hasShield = false;
+      let elapsed = 0, timeNow = 0, spawnTimer = 0.45, camCooldown = 6.5, npcCooldown = 9.0;
+      let shakeTimer = 0, cameraFlash = 0, hurtFlash = 0;
+
+      const clouds = [{ x: 0.16, y: 52, s: 0.95, spd: 5.5 }, { x: 0.56, y: 36, s: 0.78, spd: 4.2 }, { x: 0.84, y: 66, s: 0.88, spd: 5.0 }];
+      const stars = Array.from({ length: 26 }, (_, i) => ({ x: ((i * 67 + 13) % 100) / 100, y: ((i * 37 + 9) % 52) / 100, r: i % 3 === 0 ? 1.7 : 1.05, p: i * 0.8 }));
+      const matSpeckles = Array.from({ length: 42 }, (_, i) => ({ x: ((i * 79 + 11) % 100) / 100, y: ((i * 53 + 7) % 100) / 100, w: 2 + (i % 4), h: 1 + (i % 2) }));
+
+      function makeCat(id, xRatio) {
+        return {
+          id, name: id === 'shang' ? '小商' : '小夏', scale: id === 'shang' ? 1.04 : 0.9,
+          x: 300 * xRatio, y: 0, vx: 0, vy: 0, facing: id === 'shang' ? 1 : -1, onGround: true,
+          hurtTimer: 0, happyTimer: 0, shyTimer: 0, blinkTimer: id === 'shang' ? 2.1 : 3.2, blinking: false,
+          stepPhase: 0, squashX: 1, squashY: 1, speech: '', speechTimer: 0
+        };
+      }
+      const shang = makeCat('shang', 0.42), xia = makeCat('xia', 0.58), cats = [shang, xia];
+      function say(c, text, dur = 1.45) { c.speech = text; c.speechTimer = dur; }
+
+      let camEvent = null, guestNpc = null; // guestNpc: { kind, x, y, timer, label }
+      const keys = { a: false, d: false, w: false, left: false, right: false, up: false, split: false };
+      let pointerActive = false, pointerX = 300, pointerDown = false, pointerDownTime = 0, pointerMoved = 0, touchStartY = 0, splitAmount = 0;
+      let items = [], particles = [], popups = [];
+
+      // ---------- Ranking, Level & Shop ----------
+      function computeRank(sc) {
+        let rank = 1, nextTarget = null;
+        for (const n of NPC_BOARD) { if (sc < n.score) { rank += 1; if (!nextTarget || n.score < nextTarget.score) nextTarget = n; } }
+        return { rank, nextTarget };
+      }
+
+      function checkLevelAndRank() {
+        let newLv = 1, lvTitle = LEVEL_STEPS[0].title;
+        for (const st of LEVEL_STEPS) { if (score >= st.min) { newLv = st.lv; lvTitle = st.title; } }
+        if (newLv > currentLv) {
+          currentLv = newLv;
+          Sound.levelUp();
+          const msg = newLv === 2 ? '小夏解锁粉蝴蝶结🎀' : newLv === 4 ? '小商解锁金皇冠👑' : newLv === 6 ? '解锁星空披风✨' : `称号：${lvTitle}`;
+          spawnPopup(W * 0.5, H * 0.30, `⬆️ 升级 Lv.${newLv} · ${msg}`, '#f59e0b');
+          spawnParticles((shang.x + xia.x) * 0.5, shang.y - 30, '#fbbf24', 15, 1.1, true);
+        }
+        const { rank, nextTarget } = computeRank(score);
+        for (const npc of NPC_BOARD) {
+          if (score >= npc.score && !overtakenIds.has(npc.id)) {
+            overtakenIds.add(npc.id);
+            Sound.overtake();
+            spawnPopup(W * 0.5, H * 0.22, `🏆 超过 ${npc.icon}${npc.name}！升至第 ${rank} 名`, '#ec4899');
+            say(shang, npc.quip, 1.8);
+            spawnParticles(shang.x, shang.y - 30, '#f472b6', 12, 1.0, true);
+          }
+        }
+        currentRank = rank;
+        syncHUD(nextTarget);
+      }
+
+      function syncHUD(nextTarget) {
+        let hHtml = '';
+        for (let i = 0; i < MAX_HEARTS; i++) hHtml += `<span class="${i < hearts ? 'opacity-100' : 'opacity-25'} text-sm leading-none">${i < hearts ? '❤️' : '🤍'}</span>`;
+        hudHearts.innerHTML = hHtml;
+        hudLv.textContent = `Lv.${currentLv}`;
+        hudScore.textContent = String(score);
+        hudCoins.textContent = String(totalCoins);
+        hudRank.textContent = `第${currentRank}名`;
+
+        if (feverTimer > 0 && state === 'playing') { hudSync.textContent = '💖 贴贴 2x'; hudSync.classList.remove('hidden'); }
+        else if (blessTimer > 0 && state === 'playing') { hudSync.textContent = '🍮 布丁 2x'; hudSync.classList.remove('hidden'); }
+        else if (syncCombo >= 2 && state === 'playing') { hudSync.textContent = `默契 x${syncCombo}`; hudSync.classList.remove('hidden'); }
+        else hudSync.classList.add('hidden');
+
+        const nt = nextTarget !== undefined ? nextTarget : computeRank(score).nextTarget;
+        if (nt) liveRankPill.textContent = `🏆 第 ${currentRank} 名 · 差 ${nt.score - score} 分超 ${nt.icon}${nt.name}`;
+        else liveRankPill.textContent = `👑 第 1 名！小商小夏制霸灰绿垫！`;
+      }
+
+      function syncShopUI() {
+        shopCoins.textContent = String(totalCoins);
+        hudCoins.textContent = String(totalCoins);
+        const fmt = t => upg[t] >= 5 ? 'MAX ✨' : `Lv.${upg[t]} · ${upgCost(t)}🐟`;
+        upgSpeedMeta.textContent = fmt('speed'); upgMagnetMeta.textContent = fmt('magnet'); upgShieldMeta.textContent = fmt('shield');
+        upgSpeedBtn.style.opacity = upg.speed >= 5 || totalCoins < upgCost('speed') ? '0.62' : '1';
+        upgMagnetBtn.style.opacity = upg.magnet >= 5 || totalCoins < upgCost('magnet') ? '0.62' : '1';
+        upgShieldBtn.style.opacity = upg.shield >= 5 || totalCoins < upgCost('shield') ? '0.62' : '1';
+      }
+
+      function buyUpgrade(type) {
+        Sound.unlock();
+        if (upg[type] >= 5 || totalCoins < upgCost(type)) { Sound.meowDuo(); return; }
+        totalCoins -= upgCost(type);
+        upg[type] += 1;
+        saveStore('sx_cats_coins', totalCoins);
+        saveStore(`sx_cats_u_${type === 'speed' ? 'spd' : type === 'magnet' ? 'mag' : 'shd'}`, upg[type]);
+        Sound.upgradeBuy(); syncShopUI();
+      }
+
+      function renderBoard() {
+        const list = NPC_BOARD.map(n => ({ icon: n.icon, name: n.name, score: n.score, isMe: false }));
+        list.push({ icon: '🐾', name: '小商&小夏(你)', score, isMe: true });
+        list.sort((a, b) => b.score - a.score);
+        const myIdx = list.findIndex(x => x.isMe);
+        const medal = i => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`);
+        boardTitle.textContent = `🏆 第 ${myIdx + 1} 名（营业 ${perfectPhotos} 次 · +${runCoins}🐟）`;
+        boardLv.textContent = `Lv.${currentLv} · 最高 ${bestScore}`;
+
+        const set = new Set([0, 1, 2]);
+        if (myIdx > 0) set.add(myIdx - 1); set.add(myIdx); if (myIdx + 1 < list.length) set.add(myIdx + 1);
+        const rows = Array.from(set).sort((a, b) => a - b).slice(0, 5);
+        boardRows.innerHTML = rows.map(i => {
+          const r = list[i];
+          const hl = r.isMe ? 'font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] rounded px-1.5 py-0.5' : 'text-[var(--muted-foreground)] px-1.5';
+          return `<div class="flex items-center justify-between ${hl}"><span>${medal(i)} ${r.icon} ${r.name}</span><span>${r.score}</span></div>`;
+        }).join('');
+      }
+
+      function syncModeUI() {
+        modeLabel.textContent = twoPlayer ? '双人同屏' : '单人双控';
+        controlsHint.textContent = twoPlayer ? '小商：A/D移动 W飞扑 · 小夏：←/→移动 ↑飞扑' : '滑动移动 · 按住分开站位(护两边/躲镜头) · 点击或空格飞扑';
+      }
+      function syncSoundUI() {
+        const m = Sound.getMode();
+        soundLabel.textContent = m === 'all' ? '🔊 配乐+音效' : m === 'sfx' ? '🔔 仅音效' : '🔇 已静音';
+      }
+
+      function showOverlay(mode) {
+        if (mode === 'none') {
+          overlay.classList.add('opacity-0', 'pointer-events-none');
+          btnPause.classList.remove('hidden'); btnPause.textContent = '暂停'; liveRankBar.classList.remove('hidden');
+          return;
+        }
+        overlay.classList.remove('opacity-0', 'pointer-events-none'); liveRankBar.classList.add('hidden'); syncShopUI();
+        if (mode === 'ready') {
+          btnPause.classList.add('hidden'); btnPoster.classList.add('hidden'); boardWrap.classList.add('hidden'); overlayLegend.classList.remove('hidden');
+          overlayTitle.textContent = '小商小夏 · 垫上大作战'; overlaySubtitle.textContent = '双猫拍球 · 商进夏躲 · 升级冲榜';
+          btnStart.textContent = '开始垫上玩耍';
+        } else if (mode === 'paused') {
+          btnPause.classList.remove('hidden'); btnPause.textContent = '继续'; btnPoster.classList.add('hidden'); boardWrap.classList.add('hidden'); overlayLegend.classList.remove('hidden');
+          overlayTitle.textContent = '兄妹垫上打盹中'; overlaySubtitle.textContent = 'Mat time is always better when we share it.';
+          btnStart.textContent = '继续玩耍';
+        } else if (mode === 'gameover') {
+          btnPause.classList.add('hidden'); btnPoster.classList.remove('hidden'); boardWrap.classList.remove('hidden'); overlayLegend.classList.add('hidden');
+          renderBoard();
+          const lvObj = LEVEL_STEPS.find(x => x.lv === currentLv) || LEVEL_STEPS[0];
+          overlayTitle.textContent = currentRank === 1 ? '👑 第 1 名！垫上双猫传奇' : `第 ${currentRank} 名 · ${lvObj.title}`;
+          overlaySubtitle.textContent = `最高默契 x${maxSync} · 用小鱼干升级再冲第 1 名！`;
+          btnStart.textContent = '再来一局';
+        }
+      }
+
+      // ---------- Poster PNG Export ----------
+      function exportPoster() {
+        const pw = 720, ph = 900;
+        const pc = document.createElement('canvas'); pc.width = pw; pc.height = ph;
+        const g = pc.getContext('2d');
+        const bg = g.createLinearGradient(0, 0, 0, ph);
+        bg.addColorStop(0, '#1c2640'); bg.addColorStop(0.55, '#304364'); bg.addColorStop(1, '#5d7a60');
+        g.fillStyle = bg; g.fillRect(0, 0, pw, ph);
+
+        g.fillStyle = 'rgba(255,252,246,0.96)'; g.beginPath(); g.roundRect(44, 72, pw - 88, ph - 144, 34); g.fill();
+        g.fillStyle = '#fef3c7'; g.beginPath(); g.roundRect(pw * 0.5 - 150, 102, 300, 44, 22); g.fill();
+        g.fillStyle = '#92400e'; g.font = '700 22px system-ui, -apple-system, "PingFang SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('🐾 小商小夏 · 垫上大作战', pw * 0.5, 124);
+
+        const drawAv = (el, cx, cy, r, ring, lbl) => {
+          g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.closePath(); g.clip();
+          if (el && el.complete && el.naturalWidth > 0) g.drawImage(el, cx - r, cy - r, r * 2, r * 2);
+          g.restore(); g.strokeStyle = ring; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+          g.fillStyle = '#334155'; g.font = '700 20px system-ui, -apple-system, "PingFang SC", sans-serif'; g.fillText(lbl, cx, cy + r + 24);
+        };
+        drawAv(imgShang, pw * 0.5 - 88, 228, 56, '#f59e0b', '小商');
+        drawAv(imgXia, pw * 0.5 + 88, 228, 56, '#10b981', '小夏');
+
+        const crown = currentRank === 1 ? '🥇 ' : currentRank === 2 ? '🥈 ' : currentRank === 3 ? '🥉 ' : '🏆 ';
+        const lvObj = LEVEL_STEPS.find(x => x.lv === currentLv) || LEVEL_STEPS[0];
+        g.fillStyle = '#1e293b'; g.font = '800 32px system-ui, -apple-system, "PingFang SC", sans-serif';
+        g.fillText(`${crown}第 ${currentRank} 名 · Lv.${currentLv} ${lvObj.title}`, pw * 0.5, 358);
+        g.fillStyle = '#ea8c25'; g.font = '900 72px ui-monospace, SFMono-Regular, Menlo, monospace';
+        g.fillText(String(score), pw * 0.5, 440);
+        g.fillStyle = '#64748b'; g.font = '600 19px system-ui, -apple-system, "PingFang SC", sans-serif';
+        g.fillText(`完美营业 ${perfectPhotos} 次 · 最高默契 x${maxSync} · 最高 ${bestScore}`, pw * 0.5, 490);
+
+        const list = NPC_BOARD.map(n => ({ icon: n.icon, name: n.name, score: n.score, isMe: false }));
+        list.push({ icon: '🐾', name: '小商&小夏(你)', score, isMe: true });
+        list.sort((a, b) => b.score - a.score);
+        const myIdx = list.findIndex(x => x.isMe);
+        const show = [0, 1, 2]; if (!show.includes(myIdx)) show.push(myIdx);
+
+        g.fillStyle = '#f8f5ef'; g.beginPath(); g.roundRect(82, 526, pw - 164, 210, 22); g.fill();
+        g.textAlign = 'left';
+        show.forEach((idx, row) => {
+          const item = list[idx], ry = 564 + row * 44;
+          if (item.isMe) { g.fillStyle = '#fef3c7'; g.beginPath(); g.roundRect(98, ry - 18, pw - 196, 36, 12); g.fill(); }
+          g.fillStyle = item.isMe ? '#92400e' : '#475569';
+          g.font = `${item.isMe ? '800' : '600'} 21px system-ui, -apple-system, "PingFang SC", sans-serif`;
+          g.fillText(`#${idx + 1}  ${item.icon} ${item.name}`, 114, ry);
+          g.textAlign = 'right'; g.fillText(String(item.score), pw - 114, ry); g.textAlign = 'left';
+        });
+        g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 20px system-ui, -apple-system, "PingFang SC", sans-serif';
+        g.fillText('robipaw.com · RobiPaw 小商小夏游乐场', pw * 0.5, 784);
+
+        const link = document.createElement('a'); link.download = `shang-xia-cats-rank${currentRank}.png`; link.href = pc.toDataURL('image/png'); link.click();
+      }
+
+      // ---------- Resize & Helpers ----------
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect(), prevW = W;
+        W = Math.max(260, Math.round(rect.width)); H = Math.max(240, Math.round(rect.height));
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        MAT_H = H > 500 ? Math.min(132, Math.round(H * 0.18)) : 62;
+        const groundY = H - MAT_H + 14;
+        if (prevW > 0) { shang.x = Math.min(W - 28, Math.max(28, (shang.x / prevW) * W)); xia.x = Math.min(W - 28, Math.max(28, (xia.x / prevW) * W)); }
+        else { shang.x = W * 0.42; xia.x = W * 0.58; }
+        if (shang.onGround) shang.y = groundY; if (xia.onGround) xia.y = groundY;
+      }
+
+      function spawnParticles(x, y, color, count, spdScale = 1, heartShape = false) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2, s = (40 + Math.random() * 115) * spdScale;
+          particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 45, r: 2.3 + Math.random() * 2.6, color, heart: heartShape, life: 0.48 + Math.random() * 0.32, maxLife: 0.8 });
+        }
+      }
+      function spawnPopup(x, y, text, color) { popups.push({ x: Math.min(W - 60, Math.max(60, x)), y: Math.max(46, y), text, color, life: 0.95, maxLife: 0.95 }); }
+
+      function addMatEnergy(amount) {
+        if (feverTimer > 0) return;
+        const boost = 1 + (upg.shield - 1) * 0.16;
+        matMeter = Math.min(100, matMeter + amount * boost);
+        if (matMeter >= 100) {
+          matMeter = 0; feverTimer = 6.2 + (upg.shield - 1) * 0.6;
+          Sound.setFever(true); Sound.fever();
+          say(shang, '垫上贴贴时间!', 1.8); say(xia, '贴贴哥哥~', 1.8);
+          spawnPopup(W * 0.5, H * 0.36, '💖 垫上贴贴狂欢! 2x得分', '#ec4899');
+          spawnParticles((shang.x + xia.x) * 0.5, shang.y - 34, '#f472b6', 16, 1.15, true);
+          syncHUD();
+        }
+      }
+
+      function pounceCat(c) {
+        if (state !== 'playing') return false;
+        if (c.onGround) {
+          c.vy = c.id === 'xia' ? -455 : -430; c.onGround = false; c.squashX = 0.82; c.squashY = 1.24;
+          spawnParticles(c.x, H - MAT_H + 16, '#9cb89a', 4, 0.45); return true;
+        }
+        return false;
+      }
+      function pounceBoth() { if (pounceCat(shang) || pounceCat(xia)) Sound.pounce(); }
+
+      // ---------- Guest NPC Events (橘座 / 布丁 / 团团!) ----------
+      function triggerGuestNpc() {
+        const r = Math.random();
+        const kind = r < 0.4 ? 'juzuo' : r < 0.72 ? 'buding' : 'tuantuan';
+        const gx = W * (0.2 + Math.random() * 0.6);
+        guestNpc = { kind, x: gx, y: 66, timer: 2.8 };
+        Sound.npcGift();
+        if (kind === 'juzuo') {
+          say(shang, '橘座空投罐头啦!', 1.5);
+          spawnPopup(gx, 88, '🍊 橘座请客：罐头雨!', '#f59e0b');
+          for (let k = 0; k < 4; k++) {
+            items.push({ kind: 'can', x: Math.min(W - 26, Math.max(26, gx + (k - 1.5) * 48)), y: 40 - k * 22, vx: (k - 1.5) * 20, vy: 115, rot: 0, vrot: 1.4, phase: k, volleyBy: null, volleyGravity: 0 });
+          }
+        } else if (kind === 'buding') {
+          blessTimer = 5.5;
+          say(xia, '布丁送双倍祝福~', 1.5);
+          spawnPopup(gx, 88, '🍮 布丁助阵：双倍+吸鱼!', '#ec4899');
+          spawnParticles(gx, 72, '#f472b6', 14, 1.1, true);
+        } else {
+          hasShield = true;
+          // Clear active bubbles!
+          items = items.filter(it => it.kind !== 'bubble' && it.kind !== 'cucumber');
+          say(shang, '团团帮我们清场啦!', 1.5);
+          spawnPopup(gx, 88, '🍡 团团护盾 + 弹走泡泡!', '#38bdf8');
+          spawnParticles(gx, 72, '#93c5fd', 14, 1.0);
+        }
+        syncHUD();
+      }
+
+      // ---------- Start / Pause ----------
+      function startGame() {
+        Sound.unlock();
+        score = 0; runCoins = 0; hearts = MAX_HEARTS; currentLv = 1; currentRank = 8; overtakenIds = new Set();
+        syncCombo = 0; maxSync = 0; perfectPhotos = 0; lastCatcher = null;
+        matMeter = 0; feverTimer = 0; blessTimer = 0; hasShield = upg.shield >= 2;
+        Sound.setFever(false);
+        elapsed = 0; spawnTimer = 0.25; camCooldown = 6.2; npcCooldown = 9.5;
+        camEvent = null; guestNpc = null; shakeTimer = 0; cameraFlash = 0; hurtFlash = 0;
+        items = []; particles = []; popups = []; splitAmount = 0;
+
+        const groundY = H - MAT_H + 14;
+        shang.x = W * 0.43; shang.y = groundY; shang.vx = 0; shang.vy = 0; shang.onGround = true; shang.facing = 1; shang.hurtTimer = 0; shang.happyTimer = 0.6; shang.shyTimer = 0;
+        xia.x = W * 0.57; xia.y = groundY; xia.vx = 0; xia.vy = 0; xia.onGround = true; xia.facing = -1; xia.hurtTimer = 0; xia.happyTimer = 0.6; xia.shyTimer = 0;
+
+        pointerX = W * 0.5;
+        say(shang, hasShield ? '护盾就位，开玩!' : '我来验收啦!', 1.6);
+        say(xia, '跟紧哥哥~', 1.6);
+
+        state = 'playing';
+        Sound.meowDuo(); Sound.startBgm();
+        checkLevelAndRank();
+        showOverlay('none');
+      }
+
+      function togglePause() {
+        if (state === 'playing') { state = 'paused'; Sound.stopBgm(); showOverlay('paused'); }
+        else if (state === 'paused') { Sound.unlock(); state = 'playing'; Sound.startBgm(); showOverlay('none'); }
+      }
+
+      function spawnItem() {
+        const diff = Math.min(1, elapsed / 75), x = 30 + Math.random() * (W - 60), r = Math.random();
+        const hazardChance = feverTimer > 0 ? 0 : 0.16 + diff * 0.14;
+        const milkChance = hearts < MAX_HEARTS ? 0.055 : 0, yarnChance = 0.17, canChance = 0.13 + (feverTimer > 0 ? 0.08 : 0);
+        let kind = 'snack';
+        if (r < hazardChance) kind = Math.random() < 0.62 ? 'bubble' : 'cucumber';
+        else if (r < hazardChance + milkChance) kind = 'milk';
+        else if (r < hazardChance + milkChance + yarnChance) kind = 'yarn';
+        else if (r < hazardChance + milkChance + yarnChance + canChance) kind = 'can';
+
+        const baseSpd = 104 + diff * 86 + (feverTimer > 0 ? 18 : 0);
+        items.push({ kind, x, y: -20, vx: (Math.random() - 0.5) * (kind === 'yarn' ? 52 : 24), vy: baseSpd * (kind === 'can' ? 1.15 : kind === 'bubble' ? 0.88 : 1.0), rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 3, phase: Math.random() * 6, volleyBy: null, volleyGravity: 0 });
+      }
+
+      function spawnCameraEvent() {
+        const frameW = Math.min(118, Math.max(88, W * 0.24));
+        const x = 22 + Math.random() * (W - 44 - frameW);
+        camEvent = { x, w: frameW, timer: 2.6, maxTimer: 2.6 };
+        Sound.cameraAlert(); say(shang, '镜头来啦! 快看我', 1.7); say(xia, '别拍我啦...', 1.7);
+      }
+
+      // ---------- Update ----------
+      function update(dt) {
+        timeNow += dt;
+        for (const cl of clouds) { cl.x += (cl.spd * dt) / W; if (cl.x > 1.16) cl.x = -0.16; }
+        for (const c of cats) {
+          c.blinkTimer -= dt; if (c.blinkTimer <= 0) { c.blinking = !c.blinking; c.blinkTimer = c.blinking ? 0.13 : 2.0 + Math.random() * 2.8; }
+          c.squashX += (1 - c.squashX) * Math.min(1, dt * 12); c.squashY += (1 - c.squashY) * Math.min(1, dt * 12);
+          if (c.speechTimer > 0) c.speechTimer = Math.max(0, c.speechTimer - dt);
+        }
+        if (state !== 'playing') {
+          if (pointerActive) { for (const c of cats) { const dx = pointerX - c.x; if (Math.abs(dx) > 10) c.facing = dx > 0 ? 1 : -1; } }
+          return;
+        }
+
+        elapsed += dt;
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+        if (cameraFlash > 0) cameraFlash = Math.max(0, cameraFlash - dt * 2.8);
+        if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 2.4);
+        if (blessTimer > 0) { blessTimer = Math.max(0, blessTimer - dt); if (blessTimer === 0) syncHUD(); }
+        if (guestNpc) { guestNpc.timer -= dt; if (guestNpc.timer <= 0) guestNpc = null; }
+
+        if (feverTimer > 0) {
+          feverTimer = Math.max(0, feverTimer - dt);
+          if (Math.random() < dt * 14) { const pick = Math.random() < 0.5 ? shang : xia; spawnParticles(pick.x + (Math.random() - 0.5) * 28, pick.y - 24, '#f472b6', 1, 0.35, true); }
+          if (feverTimer === 0) { Sound.setFever(false); syncHUD(); }
+        }
+
+        const spdBonus = 1 + (upg.speed - 1) * 0.1;
+        const maxSpd = Math.max(340, W * 0.82) * spdBonus * (feverTimer > 0 ? 1.22 : 1.0);
+        const groundY = H - MAT_H + 14;
+
+        if (twoPlayer) {
+          shang.vx += (((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * maxSpd - shang.vx) * Math.min(1, dt * 16);
+          xia.vx += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * maxSpd - xia.vx) * Math.min(1, dt * 16);
+        } else {
+          const keyDir = ((keys.right || keys.d) ? 1 : 0) - ((keys.left || keys.a) ? 1 : 0);
+          if (keyDir !== 0) { pointerActive = false; pointerX = Math.min(W - 36, Math.max(36, pointerX + keyDir * maxSpd * dt)); }
+          const holdingSplit = keys.split || (pointerDown && performance.now() - pointerDownTime > 150);
+          splitAmount += ((holdingSplit ? 1 : 0) - splitAmount) * Math.min(1, dt * 11);
+          const baseHalfGap = Math.min(34, W * 0.085), maxHalfGap = Math.min(92, W * 0.24);
+          const halfGap = baseHalfGap + (maxHalfGap - baseHalfGap) * splitAmount;
+          const center = Math.min(W - halfGap - 24, Math.max(halfGap + 24, pointerX));
+          shang.vx += (Math.max(-maxSpd, Math.min(maxSpd, (center - halfGap - shang.x) * 13)) - shang.vx) * Math.min(1, dt * 18);
+          xia.vx += (Math.max(-maxSpd, Math.min(maxSpd, (center + halfGap - xia.x) * 13)) - xia.vx) * Math.min(1, dt * 18);
+        }
+
+        for (const c of cats) {
+          if (c.hurtTimer > 0) c.hurtTimer = Math.max(0, c.hurtTimer - dt);
+          if (c.happyTimer > 0) c.happyTimer = Math.max(0, c.happyTimer - dt);
+          if (c.shyTimer > 0) c.shyTimer = Math.max(0, c.shyTimer - dt);
+          c.x = Math.min(W - 24, Math.max(24, c.x + c.vx * dt));
+          if (Math.abs(c.vx) > 16) { c.facing = c.vx > 0 ? 1 : -1; c.stepPhase += dt * (Math.abs(c.vx) * 0.055); }
+          if (!c.onGround) {
+            c.vy += 1260 * dt; c.y += c.vy * dt;
+            if (c.y >= groundY) { c.y = groundY; c.vy = 0; c.onGround = true; c.squashX = 1.18; c.squashY = 0.84; Sound.land(); }
+          } else c.y = groundY;
+        }
+
+        if (Math.abs(shang.x - xia.x) < 72 && feverTimer <= 0 && Math.random() < dt * 1.4) addMatEnergy(1.5);
+
+        // Camera Event
+        const lvMult = 1 + (currentLv - 1) * 0.15;
+        if (camEvent) {
+          camEvent.timer -= dt;
+          if (camEvent.timer <= 0) {
+            const inFrame = c => c.x >= camEvent.x - 8 && c.x <= camEvent.x + camEvent.w + 8;
+            const sIn = inFrame(shang), xIn = inFrame(xia), cx = camEvent.x + camEvent.w * 0.5;
+            cameraFlash = 0.9;
+            if (sIn && !xIn) {
+              const pts = Math.round(65 * (feverTimer > 0 || blessTimer > 0 ? 2 : 1) * lvMult);
+              score += pts; runCoins += 4; totalCoins += 4; saveStore('sx_cats_coins', totalCoins);
+              perfectPhotos += 1; syncCombo += 1; if (syncCombo > maxSync) maxSync = syncCombo;
+              shang.happyTimer = 0.9; xia.happyTimer = 0.7; addMatEnergy(28);
+              Sound.perfectPhoto(); say(shang, '看我帅不帅!', 1.5); say(xia, '哼，拍不到我~', 1.5);
+              spawnParticles(shang.x, shang.y - 30, '#fbbf24', 16, 1.1); spawnPopup(cx, H * 0.34, `📸 完美营业! +${pts}`, '#f59e0b');
+            } else if (sIn && xIn) {
+              const pts = Math.round(35 * lvMult); score += pts; runCoins += 2; totalCoins += 2; saveStore('sx_cats_coins', totalCoins);
+              shang.happyTimer = 0.6; xia.shyTimer = 0.9; addMatEnergy(12);
+              Sound.shutter(); say(shang, '兄妹合照咯!', 1.4); say(xia, '哎呀入镜啦!', 1.4);
+              spawnPopup(cx, H * 0.34, `📸 兄妹同框 +${pts}`, '#0ea5e9');
+            } else if (!sIn && xIn) {
+              xia.shyTimer = 1.2; xia.vy = -240; xia.onGround = false; syncCombo = 0;
+              Sound.shyHide(); say(xia, '说了别拍我><', 1.6); spawnPopup(xia.x, xia.y - 54, '小夏害羞躲镜!', '#f472b6');
+            } else { Sound.shutter(); spawnPopup(cx, H * 0.34, '拍空啦~', '#94a3b8'); }
+            if (score > bestScore) { bestScore = score; saveStore('sx_cats_best', bestScore); }
+            camEvent = null; camCooldown = 8.5 + Math.random() * 4.0; checkLevelAndRank();
+          }
+        } else { camCooldown -= dt; if (camCooldown <= 0 && feverTimer <= 0) spawnCameraEvent(); }
+
+        // Guest NPC cooldown
+        npcCooldown -= dt;
+        if (npcCooldown <= 0) { triggerGuestNpc(); npcCooldown = 11.5 + Math.random() * 4.5; }
+
+        // Spawn falling items
+        const diff = Math.min(1, elapsed / 75), wFactor = Math.max(0.76, Math.min(1.22, 480 / W));
+        const interval = (0.86 - diff * 0.4) * wFactor * (feverTimer > 0 ? 0.58 : 1.0);
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) { spawnItem(); spawnTimer = Math.max(0.24, interval * (0.78 + Math.random() * 0.44)); }
+
+        // Update items & collisions
+        const magR = 30 + (upg.magnet - 1) * 32 + (feverTimer > 0 || blessTimer > 0 ? 115 : 0);
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i]; it.phase += dt * 3.4;
+          if (it.volleyBy) {
+            it.vy += it.volleyGravity * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vrot * 2.2 * dt;
+            if (Math.random() < dt * 24) spawnParticles(it.x, it.y, '#f472b6', 1, 0.25);
+          } else {
+            if (it.kind !== 'bubble' && it.kind !== 'cucumber') {
+              const near = Math.abs(shang.x - it.x) < Math.abs(xia.x - it.x) ? shang : xia;
+              const mdx = near.x - it.x, mdy = near.y - 24 - it.y, md = Math.hypot(mdx, mdy);
+              if (md < magR && md > 1) { const pull = feverTimer > 0 || blessTimer > 0 ? 220 : 140 + upg.magnet * 22; it.x += (mdx / md) * pull * dt; it.y += (mdy / md) * 115 * dt; }
+            }
+            if (it.kind === 'bubble') it.x += Math.sin(it.phase * 1.4) * 34 * dt;
+            else if (it.kind === 'snack' || it.kind === 'can') it.x += Math.sin(it.phase) * 15 * dt;
+            it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vrot * dt;
+          }
+          if (it.x < 16) { it.x = 16; it.vx = Math.abs(it.vx); } else if (it.x > W - 16) { it.x = W - 16; it.vx = -Math.abs(it.vx); }
+
+          let consumed = false;
+          const isHazard = it.kind === 'bubble' || it.kind === 'cucumber';
+          for (const c of cats) {
+            if (it.volleyBy === c.id && it.vy < 40) continue;
+            const hitR = isHazard ? 21 : 32 + (upg.magnet - 1) * 4 + (feverTimer > 0 ? 10 : 0) + (!c.onGround ? 6 : 0);
+            if (Math.hypot(it.x - c.x, it.y - (c.y - 22 * c.scale)) < hitR) {
+              if (isHazard) {
+                if (hasShield) {
+                  hasShield = false; items.splice(i, 1); consumed = true;
+                  Sound.shieldSave(); say(c, '护盾挡住啦!', 1.2);
+                  spawnParticles(it.x, it.y, '#34d399', 12, 1.0); spawnPopup(c.x, c.y - 52, '🛡️ 护盾抵挡!', '#10b981');
+                  break;
+                }
+                if (c.hurtTimer <= 0 && feverTimer <= 0) {
+                  hearts -= 1; syncCombo = 0; lastCatcher = null; c.hurtTimer = 1.45; c.vy = -270; c.onGround = false;
+                  c.squashX = 0.78; c.squashY = 1.28; shakeTimer = 0.28; hurtFlash = 0.7;
+                  Sound.hurt(); say(c, it.kind === 'bubble' ? '不要洗澡!' : '吓喵一跳!', 1.4);
+                  spawnParticles(it.x, it.y, it.kind === 'bubble' ? '#7dd3fc' : '#65a34e', 12, 1.0);
+                  spawnPopup(c.x, c.y - 52, it.kind === 'bubble' ? '🫧 躲开泡泡!' : '🥒 吓一跳!', '#ef4444');
+                  items.splice(i, 1); consumed = true; syncHUD();
+                  if (hearts <= 0) {
+                    state = 'gameover'; if (score > bestScore) { bestScore = score; saveStore('sx_cats_best', bestScore); }
+                    Sound.gameOver(); checkLevelAndRank(); showOverlay('gameover'); return;
+                  }
+                  break;
+                }
+              } else if (it.kind === 'yarn') {
+                const partner = c.id === 'shang' ? xia : shang;
+                if (!it.volleyBy) {
+                  it.volleyBy = c.id; it.volleyGravity = 680; it.vy = -305;
+                  it.vx = Math.max(-240, Math.min(240, (partner.x - it.x) / 0.85));
+                  c.happyTimer = 0.45; c.squashX = 1.18; c.squashY = 0.86;
+                  const pts = Math.round(15 * (feverTimer > 0 || blessTimer > 0 ? 2 : 1) * lvMult);
+                  score += pts; runCoins += 1; totalCoins += 1; saveStore('sx_cats_coins', totalCoins);
+                  Sound.volley(); say(c, c.id === 'shang' ? '小夏接球!' : '哥哥接住!', 1.1);
+                  spawnParticles(it.x, it.y, '#f472b6', 9, 0.85); spawnPopup(it.x, it.y - 16, `拍球传给${partner.name}! +${pts}`, '#ec4899');
+                  addMatEnergy(10); if (score > bestScore) { bestScore = score; saveStore('sx_cats_best', bestScore); }
+                  checkLevelAndRank(); break;
+                } else if (it.volleyBy !== c.id) {
+                  syncCombo += 2; if (syncCombo > maxSync) maxSync = syncCombo; lastCatcher = c.id;
+                  const pts = Math.round(60 * (feverTimer > 0 || blessTimer > 0 ? 2 : 1) * (!c.onGround ? 1.4 : 1) * lvMult);
+                  score += pts; runCoins += 4; totalCoins += 4; saveStore('sx_cats_coins', totalCoins);
+                  c.happyTimer = 0.8; partner.happyTimer = 0.6; c.squashX = 1.22; c.squashY = 0.82; addMatEnergy(24);
+                  Sound.volleyScore(); say(c, '完美配合!', 1.3);
+                  spawnParticles(it.x, it.y, '#f472b6', 16, 1.15, true); spawnPopup(it.x, it.y - 18, `🧶 双猫托球! +${pts}`, '#ec4899');
+                  if (score > bestScore) { bestScore = score; saveStore('sx_cats_best', bestScore); }
+                  items.splice(i, 1); consumed = true; checkLevelAndRank(); break;
+                }
+              } else {
+                const alternating = lastCatcher && lastCatcher !== c.id; lastCatcher = c.id;
+                syncCombo = alternating ? syncCombo + 1 : Math.max(1, syncCombo); if (syncCombo > maxSync) maxSync = syncCombo;
+                c.happyTimer = 0.45; c.squashX = 1.16; c.squashY = 0.86;
+                const mult = (!c.onGround ? 1.5 : 1) * (feverTimer > 0 || blessTimer > 0 ? 2 : 1) * (1 + Math.min(4, Math.floor((syncCombo - 1) / 3)) * 0.25) * lvMult;
+                if (it.kind === 'snack') {
+                  const pts = Math.round(10 * mult); score += pts; runCoins += 1; totalCoins += 1; saveStore('sx_cats_coins', totalCoins);
+                  addMatEnergy(alternating ? 11 : 6); Sound.snack(syncCombo, alternating);
+                  spawnParticles(it.x, it.y, alternating ? '#f472b6' : '#f59e0b', 8, 0.85, alternating);
+                  spawnPopup(it.x, it.y - 14, alternating ? `默契! +${pts}` : !c.onGround ? `飞扑! +${pts}` : `+${pts}`, alternating ? '#ec4899' : '#f59e0b');
+                } else if (it.kind === 'can') {
+                  const pts = Math.round(30 * mult); score += pts; runCoins += 3; totalCoins += 3; saveStore('sx_cats_coins', totalCoins);
+                  addMatEnergy(16); Sound.can(); say(c, c.id === 'shang' ? '罐头真香!' : '留我一口~', 1.1);
+                  spawnParticles(it.x, it.y, '#fbbf24', 13, 1.0); spawnPopup(it.x, it.y - 14, `🥫 罐头 +${pts}`, '#f59e0b');
+                } else if (it.kind === 'milk') {
+                  if (hearts < MAX_HEARTS) { hearts += 1; spawnPopup(c.x, c.y - 48, '🥛 体力 +1 ❤️', '#f43f5e'); }
+                  else { score += 30; spawnPopup(it.x, it.y - 14, '🥛 羊奶 +30', '#38bdf8'); }
+                  Sound.milk(); spawnParticles(it.x, it.y, '#ffffff', 12, 0.9);
+                }
+                if (score > bestScore) { bestScore = score; saveStore('sx_cats_best', bestScore); }
+                items.splice(i, 1); consumed = true; checkLevelAndRank(); break;
+              }
+            }
+          }
+          if (consumed) continue;
+          if (it.y > groundY + 14) { if (it.kind === 'bubble') { Sound.bubblePop(); spawnParticles(it.x, groundY + 4, '#7dd3fc', 5, 0.45); } items.splice(i, 1); }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.life -= dt; if (p.life <= 0) { particles.splice(i, 1); continue; } p.vy += 290 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+        for (let i = popups.length - 1; i >= 0; i--) { const pop = popups[i]; pop.life -= dt; if (pop.life <= 0) { popups.splice(i, 1); continue; } pop.y -= 40 * dt; }
+      }
+
+      // ---------- Drawing ----------
+      function drawBackground() {
+        const matTop = H - MAT_H;
+        const sky = ctx.createLinearGradient(0, 0, 0, matTop);
+        if (isLightTheme) { sky.addColorStop(0, '#cfe6f7'); sky.addColorStop(0.6, '#eaf3fa'); sky.addColorStop(1, '#f8f2e8'); }
+        else { sky.addColorStop(0, '#121828'); sky.addColorStop(0.65, '#1d2740'); sky.addColorStop(1, '#29324b'); }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, matTop);
+
+        if (!isLightTheme) {
+          for (const st of stars) { ctx.fillStyle = `rgba(255,248,220,${(0.3 + 0.55 * Math.sin(timeNow * 2.1 + st.p)).toFixed(2)})`; ctx.beginPath(); ctx.arc(st.x * W, st.y * matTop, st.r, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.fillStyle = isLightTheme ? 'rgba(255,255,255,0.82)' : 'rgba(145,165,205,0.12)';
+        for (const cl of clouds) { const cx = cl.x * W; ctx.beginPath(); ctx.arc(cx, cl.y, 15 * cl.s, 0, Math.PI * 2); ctx.arc(cx + 16 * cl.s, cl.y - 4 * cl.s, 18 * cl.s, 0, Math.PI * 2); ctx.arc(cx + 32 * cl.s, cl.y, 13 * cl.s, 0, Math.PI * 2); ctx.fill(); }
+
+        const bStep = Math.max(54, W / 8);
+        for (let i = 0; i < 10; i++) {
+          const bx = i * bStep - 10, bh = 46 + ((i * 37) % 62), bw = bStep * 0.74;
+          ctx.fillStyle = isLightTheme ? '#dbe2ea' : '#182034'; ctx.fillRect(bx, matTop - bh, bw, bh);
+        }
+        ctx.strokeStyle = isLightTheme ? 'rgba(90,102,118,0.14)' : 'rgba(200,215,240,0.08)'; ctx.lineWidth = 2;
+        for (let gx = 28; gx < W; gx += 42) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, matTop); ctx.stroke(); }
+        ctx.fillStyle = isLightTheme ? '#f5f4f0' : '#2f3649'; ctx.fillRect(0, matTop - 10, W, 10);
+
+        if (feverTimer > 0 || blessTimer > 0) {
+          const p = 0.14 + 0.06 * Math.sin(timeNow * 9), fg = ctx.createLinearGradient(0, 0, W, matTop);
+          fg.addColorStop(0, `rgba(244,114,182,${p})`); fg.addColorStop(0.5, `rgba(251,191,36,${p})`); fg.addColorStop(1, `rgba(52,211,153,${p})`);
+          ctx.fillStyle = fg; ctx.fillRect(0, 0, W, matTop);
+        }
+
+        const matGrad = ctx.createLinearGradient(0, matTop, 0, H);
+        if (isLightTheme) { matGrad.addColorStop(0, '#96ab94'); matGrad.addColorStop(1, '#7a9179'); }
+        else { matGrad.addColorStop(0, '#4f6452'); matGrad.addColorStop(1, '#3b4c3e'); }
+        ctx.fillStyle = matGrad; ctx.fillRect(0, matTop, W, MAT_H);
+        ctx.fillStyle = isLightTheme ? '#acc0aa' : '#627a66'; ctx.fillRect(0, matTop, W, 3);
+        ctx.fillStyle = isLightTheme ? 'rgba(54,70,54,0.18)' : 'rgba(18,28,20,0.35)';
+        for (const sp of matSpeckles) ctx.fillRect(sp.x * W, matTop + 6 + sp.y * (MAT_H - 18), sp.w, sp.h);
+
+        // Mat Time Fever Bar
+        const barX = 16, barW = W - 32, barY = H - 10;
+        ctx.fillStyle = isLightTheme ? 'rgba(255,255,255,0.38)' : 'rgba(0,0,0,0.32)';
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, 5, 3); ctx.fill();
+        const ratio = feverTimer > 0 ? Math.min(1, feverTimer / 6.2) : matMeter / 100;
+        if (ratio > 0.01) {
+          const mg = ctx.createLinearGradient(barX, 0, barX + barW, 0); mg.addColorStop(0, '#fbbf24'); mg.addColorStop(1, '#f472b6');
+          ctx.fillStyle = mg; ctx.beginPath(); ctx.roundRect(barX, barY, barW * ratio, 5, 3); ctx.fill();
+        }
+      }
+
+      function drawGuestNpc() {
+        if (!guestNpc) return;
+        const { kind, x, y, timer } = guestNpc;
+        ctx.save(); ctx.translate(x, y + Math.sin(timeNow * 5) * 4);
+        ctx.globalAlpha = Math.min(1, timer * 2);
+        ctx.fillStyle = kind === 'juzuo' ? '#f29f4b' : kind === 'tuantuan' ? '#8294ad' : '#fff9f0';
+        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-12, -10); ctx.lineTo(-9, -20); ctx.lineTo(-3, -13); ctx.moveTo(3, -13); ctx.lineTo(9, -20); ctx.lineTo(12, -10); ctx.fill();
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, Math.PI * 2); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCameraOverlay() {
+        if (!camEvent) return;
+        const { x, w, timer } = camEvent, y = 44, h = H - MAT_H - 28, urgent = timer < 0.7;
+        ctx.save();
+        ctx.fillStyle = urgent ? 'rgba(251,191,36,0.14)' : 'rgba(251,191,36,0.08)'; ctx.fillRect(x, y, w, h);
+        const cLen = 14; ctx.strokeStyle = urgent ? '#f59e0b' : isLightTheme ? '#d97706' : '#fbbf24'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y + cLen); ctx.lineTo(x, y); ctx.lineTo(x + cLen, y);
+        ctx.moveTo(x + w - cLen, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + cLen);
+        ctx.moveTo(x, y + h - cLen); ctx.lineTo(x, y + h); ctx.lineTo(x + cLen, y + h);
+        ctx.moveTo(x + w - cLen, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - cLen);
+        ctx.stroke();
+        const txt = `📷 商进夏躲 ${timer.toFixed(1)}s`;
+        ctx.font = '700 12px system-ui, -apple-system, "PingFang SC", sans-serif';
+        const tw = ctx.measureText(txt).width + 14, bx = Math.min(W - tw - 6, Math.max(6, x + w * 0.5 - tw * 0.5));
+        ctx.fillStyle = isLightTheme ? 'rgba(255,251,235,0.94)' : 'rgba(24,28,40,0.92)';
+        ctx.beginPath(); ctx.roundRect(bx, y + 6, tw, 20, 10); ctx.fill();
+        ctx.fillStyle = urgent ? '#dc2626' : isLightTheme ? '#b45309' : '#fcd34d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, bx + tw * 0.5, y + 16); ctx.restore();
+      }
+
+      function drawTuxedoCat(c) {
+        const isShang = c.id === 'shang', groundY = H - MAT_H + 14;
+        const sScale = Math.max(0.45, 1 - Math.max(0, groundY - c.y) / 140) * c.scale;
+        ctx.fillStyle = isLightTheme ? 'rgba(42,58,42,0.24)' : 'rgba(0,0,0,0.36)';
+        ctx.beginPath(); ctx.ellipse(c.x, groundY + 4, 22 * sScale, 5.5 * sScale, 0, 0, Math.PI * 2); ctx.fill();
+        if (c.hurtTimer > 0 && Math.floor(c.hurtTimer * 16) % 2 === 0) return;
+
+        if (isShang && hasShield) {
+          ctx.save(); ctx.strokeStyle = 'rgba(52,211,153,0.72)'; ctx.fillStyle = 'rgba(167,243,208,0.14)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(c.x, c.y - 22, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+
+        ctx.save(); ctx.translate(c.x, c.y); ctx.scale(c.facing * c.squashX * c.scale, c.squashY * c.scale);
+        const moving = Math.abs(c.vx) > 16;
+
+        // Lv.6+ Starry Hero Cape!
+        if (currentLv >= 6) {
+          ctx.fillStyle = isShang ? '#f59e0b' : '#ec4899';
+          ctx.beginPath(); ctx.moveTo(-4, -22); ctx.quadraticCurveTo(-28, -12 + Math.sin(timeNow * 12) * 4, -24, 2); ctx.lineTo(-8, -6); ctx.closePath(); ctx.fill();
+        }
+
+        // Tail
+        ctx.save(); ctx.translate(-16, -13); ctx.rotate(-0.45 + Math.sin(timeNow * (feverTimer > 0 ? 11 : 5)) * 0.38);
+        ctx.strokeStyle = '#1e2026'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-13, -6, -17, -21, -7, -27); ctx.stroke(); ctx.restore();
+
+        const stride = moving && c.onGround ? Math.sin(c.stepPhase) * 5.5 : 0;
+        ctx.fillStyle = '#f8f9fb'; ctx.beginPath(); ctx.ellipse(-1, -15, 20, 14.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e2026'; ctx.beginPath(); ctx.ellipse(-5, -20, 15.5, 9.5, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(8 + stride * 0.65, -3, 6.2, 4.2, 0, 0, Math.PI * 2); ctx.ellipse(-10 - stride * 0.55, -3, 6.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (isShang) {
+          ctx.save(); ctx.translate(6, -21);
+          ctx.fillStyle = '#f5c542'; ctx.beginPath(); ctx.roundRect(-20, -2, 12, 6.5, 2.5); ctx.fill();
+          ctx.fillStyle = '#f7cb4d'; ctx.beginPath(); ctx.roundRect(-11, -3.5, 21, 7, 3.5); ctx.fill();
+          ctx.strokeStyle = '#b96d0f'; ctx.lineWidth = 1;
+          [-6, -1, 4].forEach(px => { ctx.beginPath(); ctx.moveTo(px, -3.5); ctx.lineTo(px, 3.5); ctx.stroke(); });
+          ctx.restore();
+        }
+
+        const headBob = moving && c.onGround ? Math.abs(Math.sin(c.stepPhase)) * -1.8 : Math.sin(timeNow * 2.5) * 0.8;
+        ctx.save(); ctx.translate(9, -32 + headBob);
+        const camNear = !isShang && camEvent && c.x >= camEvent.x - 16 && c.x <= camEvent.x + camEvent.w + 16;
+        const airplane = c.shyTimer > 0 || camNear || c.hurtTimer > 0.7;
+        [[-8, -10.5, -0.28], [7.5, -10.5, 0.25]].forEach(([ex, ey, r]) => {
+          ctx.save(); ctx.translate(ex, ey); ctx.rotate(airplane ? r * 2.1 : r);
+          ctx.fillStyle = '#1e2026'; ctx.beginPath(); ctx.moveTo(-6.8, 4); ctx.lineTo(0, -12); ctx.lineTo(6.8, 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#eab1b8'; ctx.beginPath(); ctx.moveTo(-3.4, 2); ctx.lineTo(0, -6.5); ctx.lineTo(3.4, 2); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+        ctx.fillStyle = '#1e2026'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(2.5, 6.2, 10.5, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(2.6, -8.5); ctx.lineTo(-2.4, 2.5); ctx.lineTo(7.6, 2.5); ctx.closePath(); ctx.fill();
+
+        // Lv.2+ Xiao Xia Pink Bow & Lv.4+ Xiao Shang Golden Crown!
+        if (!isShang && currentLv >= 2) {
+          ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(4, -13, 5, 3, -0.2, 0, Math.PI * 2); ctx.ellipse(10.5, -11, 5, 3, 0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.arc(7.2, -12, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        if (isShang && currentLv >= 4) {
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath();
+          ctx.moveTo(-6, -13); ctx.lineTo(-5, -22); ctx.lineTo(-1, -16); ctx.lineTo(2, -23); ctx.lineTo(5, -16); ctx.lineTo(8, -21); ctx.lineTo(7, -13);
+          ctx.closePath(); ctx.fill();
+        }
+
+        [[-3.2, -0.8], [8.2, -0.8]].forEach(([ex, ey]) => {
+          if (c.happyTimer > 0 && !airplane) { ctx.strokeStyle = '#d4e99b'; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.arc(ex, ey + 1.4, 3.1, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); }
+          else { ctx.fillStyle = '#99b851'; ctx.beginPath(); ctx.arc(ex, ey, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#101216'; ctx.beginPath(); ctx.arc(ex + 0.5, ey, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 0.6, ey - 1, 1.1, 0, Math.PI * 2); ctx.fill(); }
+        });
+        ctx.fillStyle = '#f299a4'; ctx.beginPath(); ctx.moveTo(1.2, 2.5); ctx.lineTo(4.6, 2.5); ctx.lineTo(2.9, 4.7); ctx.closePath(); ctx.fill();
+        ctx.restore(); ctx.restore();
+
+        // Name pill + speech bubble
+        ctx.save(); ctx.font = '700 12px system-ui, -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tagY = groundY + 18;
+        ctx.fillStyle = isShang ? (isLightTheme ? 'rgba(254,243,199,0.92)' : 'rgba(120,74,12,0.88)') : (isLightTheme ? 'rgba(236,253,245,0.92)' : 'rgba(16,78,59,0.88)');
+        ctx.beginPath(); ctx.roundRect(c.x - 19, tagY - 9, 38, 18, 9); ctx.fill();
+        ctx.fillStyle = isShang ? (isLightTheme ? '#92400e' : '#fde68a') : (isLightTheme ? '#065f46' : '#a7f3d0');
+        ctx.fillText(c.name, c.x, tagY);
+
+        if (c.speechTimer > 0 && c.speech) {
+          ctx.globalAlpha = Math.min(1, c.speechTimer * 2.2);
+          const bw = ctx.measureText(c.speech).width + 14, bx = Math.min(W - bw * 0.5 - 6, Math.max(bw * 0.5 + 6, c.x)), by = Math.max(46, c.y - 62 * c.scale);
+          ctx.fillStyle = isLightTheme ? 'rgba(255,255,255,0.95)' : 'rgba(28,33,46,0.94)'; ctx.strokeStyle = isShang ? '#f59e0b' : '#34d399'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(bx - bw * 0.5, by - 11, bw, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isLightTheme ? '#1e293b' : '#f1f5f9'; ctx.fillText(c.speech, bx, by);
+        }
+        ctx.restore();
+      }
+
+      function drawItem(it) {
+        ctx.save(); ctx.translate(it.x, it.y);
+        if (it.kind === 'snack') {
+          ctx.rotate(Math.sin(it.phase) * 0.25);
+          ctx.fillStyle = '#e09f4c'; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-17, -6); ctx.lineTo(-14, 0); ctx.lineTo(-17, 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f5be6b'; ctx.beginPath(); ctx.ellipse(1, 0, 12, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#292524'; ctx.beginPath(); ctx.arc(7.5, -1.4, 1.6, 0, Math.PI * 2); ctx.fill();
+        } else if (it.kind === 'can') {
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(-12, -8, 24, 16, 4); ctx.fill();
+          ctx.fillStyle = '#fef3c7'; ctx.fillRect(-10, -3, 20, 7);
+        } else if (it.kind === 'yarn') {
+          ctx.rotate(it.rot); ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#be185d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 10, -0.8, 1.0); ctx.stroke();
+        } else if (it.kind === 'milk') {
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(-7.5, -8, 15, 17, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f43f5e'; ctx.fillRect(-4.5, -12.5, 9, 4.5);
+        } else if (it.kind === 'bubble') {
+          const r = 13 + Math.sin(it.phase * 2) * 1.2, bg = ctx.createRadialGradient(-4, -4, 2, 0, 0, r);
+          bg.addColorStop(0, 'rgba(255,255,255,0.85)'); bg.addColorStop(0.6, 'rgba(125,211,252,0.48)'); bg.addColorStop(1, 'rgba(56,189,248,0.85)');
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5; ctx.stroke();
+        } else if (it.kind === 'cucumber') {
+          ctx.rotate(it.rot * 0.55); ctx.fillStyle = '#3f8f3b'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 6.8, 0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6ec259'; ctx.beginPath(); ctx.ellipse(-1, -1.6, 10, 2.2, 0.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawFX() {
+        for (const p of particles) {
+          const a = Math.max(0, p.life / p.maxLife); ctx.globalAlpha = a; ctx.fillStyle = p.color;
+          if (p.heart) { const s = p.r * 1.1; ctx.beginPath(); ctx.arc(p.x - s * 0.45, p.y, s * 0.55, 0, Math.PI * 2); ctx.arc(p.x + s * 0.45, p.y, s * 0.55, 0, Math.PI * 2); ctx.moveTo(p.x - s, p.y + s * 0.2); ctx.lineTo(p.x, p.y + s * 1.3); ctx.lineTo(p.x + s, p.y + s * 0.2); ctx.fill(); }
+          else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + 0.5 * a), 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.globalAlpha = 1;
+        ctx.font = '700 13px system-ui, -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const pop of popups) {
+          ctx.globalAlpha = Math.min(1, pop.life / (pop.maxLife * 0.45)); ctx.lineWidth = 3;
+          ctx.strokeStyle = isLightTheme ? 'rgba(255,255,255,0.92)' : 'rgba(15,18,28,0.92)';
+          ctx.strokeText(pop.text, pop.x, pop.y); ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render() {
+        ctx.save();
+        if (shakeTimer > 0) { const m = shakeTimer * 18; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+        drawBackground(); drawCameraOverlay(); drawGuestNpc();
+        for (const it of items) drawItem(it);
+        drawTuxedoCat(xia); drawTuxedoCat(shang); drawFX();
+        if (cameraFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(cameraFlash * 0.45).toFixed(2)})`; ctx.fillRect(0, 0, W, H); }
+        if (hurtFlash > 0) { ctx.fillStyle = `rgba(239,68,68,${(hurtFlash * 0.24).toFixed(2)})`; ctx.fillRect(0, 0, W, H); }
+        ctx.restore();
+      }
+
+      let lastT = performance.now();
+      function loop(now) { const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now; update(dt); render(); requestAnimationFrame(loop); }
+
+      // ---------- Events ----------
+      ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => Sound.unlock(), { once: true, passive: true }));
+      function canvasPt(cx, cy) { const r = canvas.getBoundingClientRect(); return { x: ((cx - r.left) / r.width) * W, y: ((cy - r.top) / r.height) * H }; }
+
+      canvas.addEventListener('pointerdown', e => { const pt = canvasPt(e.clientX, e.clientY); pointerActive = true; pointerX = pt.x; pointerDown = true; pointerDownTime = performance.now(); pointerMoved = 0; touchStartY = pt.y; });
+      canvas.addEventListener('pointermove', e => {
+        const pt = canvasPt(e.clientX, e.clientY); pointerMoved += Math.abs(pt.x - pointerX); pointerActive = true; pointerX = pt.x;
+        if (state === 'playing' && !twoPlayer && e.pointerType !== 'mouse' && touchStartY - pt.y > 32) { pounceBoth(); touchStartY = pt.y; }
+      });
+      canvas.addEventListener('pointerup', () => {
+        const dur = performance.now() - pointerDownTime; pointerDown = false;
+        if (state === 'playing' && !twoPlayer && dur < 220 && pointerMoved < 20) pounceBoth();
+      });
+      canvas.addEventListener('pointercancel', () => { pointerDown = false; });
+
+      window.addEventListener('keydown', e => {
+        if (e.code === 'KeyA') keys.a = true; else if (e.code === 'KeyD') keys.d = true;
+        else if (e.code === 'ArrowLeft') { keys.left = true; if (state === 'playing') e.preventDefault(); }
+        else if (e.code === 'ArrowRight') { keys.right = true; if (state === 'playing') e.preventDefault(); }
+        else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ArrowDown' || e.code === 'KeyS') { keys.split = true; if (state === 'playing' && e.code === 'ArrowDown') e.preventDefault(); }
+        else if (e.code === 'KeyW') { if (state === 'playing') { e.preventDefault(); if (twoPlayer) { if (pounceCat(shang)) Sound.pounce(); } else pounceBoth(); } }
+        else if (e.code === 'ArrowUp') { if (state === 'playing') { e.preventDefault(); if (twoPlayer) { if (pounceCat(xia)) Sound.pounce(); } else pounceBoth(); } }
+        else if (e.code === 'Space') {
+          if (state === 'playing') { e.preventDefault(); pounceBoth(); }
+          else if (state === 'ready' || state === 'gameover') { e.preventDefault(); startGame(); }
+          else if (state === 'paused') { e.preventDefault(); togglePause(); }
+        } else if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'playing' || state === 'paused') togglePause(); }
+      });
+      window.addEventListener('keyup', e => {
+        if (e.code === 'KeyA') keys.a = false; else if (e.code === 'KeyD') keys.d = false;
+        else if (e.code === 'ArrowLeft') keys.left = false; else if (e.code === 'ArrowRight') keys.right = false;
+        else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ArrowDown' || e.code === 'KeyS') keys.split = false;
+      });
+
+      overlay.addEventListener('click', e => {
+        if (state === 'ready' && !e.target.closest('a, button')) { Sound.unlock(); startGame(); }
+      });
+      btnStart.addEventListener('click', () => { Sound.unlock(); if (state === 'paused') togglePause(); else startGame(); });
+      btnPause.addEventListener('click', togglePause);
+      btnPoster.addEventListener('click', exportPoster);
+      btnMode.addEventListener('click', () => { Sound.unlock(); twoPlayer = !twoPlayer; syncModeUI(); Sound.meowDuo(); });
+      upgSpeedBtn.addEventListener('click', () => buyUpgrade('speed'));
+      upgMagnetBtn.addEventListener('click', () => buyUpgrade('magnet'));
+      upgShieldBtn.addEventListener('click', () => buyUpgrade('shield'));
+      btnSound.addEventListener('click', () => { Sound.cycleMode(); syncSoundUI(); });
+
+      document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') { state = 'paused'; Sound.stopBgm(); showOverlay('paused'); } });
+      window.addEventListener('themechange', () => { detectTheme(); render(); });
+      if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { detectTheme(); render(); });
+      new MutationObserver(() => { detectTheme(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeCanvas).observe(stageWrap);
+      window.addEventListener('resize', resizeCanvas);
+
+      detectTheme(); syncModeUI(); syncSoundUI(); syncShopUI(); resizeCanvas(); syncHUD(); showOverlay('ready');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
