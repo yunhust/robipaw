@@ -250,7 +250,7 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        <button id="btn-mode" type="button" class="chip-btn inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer" title="切换单人双控或双人同屏">
+        <button id="btn-mode" type="button" class="chip-btn hidden inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer" title="切换单人双控或双人同屏">
           <span id="mode-label">单人双控</span>
         </button>
         <button id="btn-sound" type="button" class="chip-btn inline-flex items-center justify-center px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer" title="切换音效与配乐">
@@ -334,6 +334,11 @@
             <span>📷 商进夏躲</span>
             <span>🍊 橘座罐头雨</span>
             <span>🍮 布丁双倍</span>
+          </div>
+          <div id="overlay-mode-wrap" class="hidden flex items-center justify-center">
+            <button id="btn-mode-card" type="button" class="chip-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-semibold cursor-pointer">
+              🎮 切换玩法：<span id="mode-card-label">单人双控</span>（点此切换双人同屏）
+            </button>
           </div>
           <button id="btn-revive" type="button" class="btn-revive hidden">📤 分享好友 · 满血复活（本局免费 1 次）</button>
           <div id="revive-note" class="revive-note hidden"></div>
@@ -775,8 +780,13 @@
         }).join('');
       }
 
+      const overlayModeWrap = document.getElementById('overlay-mode-wrap');
+      const btnModeCard = document.getElementById('btn-mode-card');
+      const modeCardLabel = document.getElementById('mode-card-label');
+
       function syncModeUI() {
         modeLabel.textContent = twoPlayer ? '双人同屏' : '单人双控';
+        if (modeCardLabel) modeCardLabel.textContent = twoPlayer ? '双人同屏' : '单人双控';
         controlsHint.textContent = twoPlayer ? '📱 手机双人同屏：左半屏滑控小商 · 右半屏滑控小夏 · 底部按钮各自飞扑' : '📱 手指滑动控双猫 · 左下按住分开站位(商进夏躲) · 右下点🐾双猫飞扑';
         if (btnMatLeft && btnMatRight) {
           btnMatLeft.textContent = twoPlayer ? '🐾 小商飞扑' : '↔️ 按住分开';
@@ -816,6 +826,8 @@
 
       function showOverlay(mode) {
         syncSimpleOverlay(mode === 'ready' || mode === 'paused');
+        if (btnMode) btnMode.classList.toggle('hidden', mode === 'ready');
+        if (overlayModeWrap) overlayModeWrap.classList.toggle('hidden', mode !== 'gameover');
         if (btnRevive) btnRevive.classList.toggle('hidden', mode !== 'gameover' || reviveUsed);
         if (reviveNote) { reviveNote.classList.toggle('hidden', mode !== 'gameover' || reviveUsed); if (mode !== 'gameover') reviveNote.textContent = ''; }
         if (mode === 'none') {
@@ -1545,6 +1557,7 @@
         });
       });
       btnMode.addEventListener('click', () => { Sound.unlock(); twoPlayer = !twoPlayer; syncModeUI(); Sound.meowDuo(); });
+      if (btnModeCard) btnModeCard.addEventListener('click', () => { Sound.unlock(); twoPlayer = !twoPlayer; syncModeUI(); Sound.meowDuo(); });
       upgSpeedBtn.addEventListener('click', () => buyUpgrade('speed'));
       upgMagnetBtn.addEventListener('click', () => buyUpgrade('magnet'));
       upgShieldBtn.addEventListener('click', () => buyUpgrade('shield'));

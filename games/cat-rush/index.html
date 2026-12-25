@@ -168,7 +168,7 @@
       const ctx = canvas.getContext('2d');
       const VW = 420, VH = 746; // Exact 9:16 virtual canvas
       const TRACK_L = 30, TRACK_R = 390, TRACK_W = 360;
-      const PLAYER_Y = 546;
+      const PLAYER_Y = 508;
       const MAX_VISUAL_CATS = 220;
 
       let cssW = 390, cssH = 844, dpr = 1, viewScale = 1, offX = 0, offY = 0;
@@ -210,28 +210,32 @@
         { name: '👑 猫神统帅',   score: 9500 }
       ];
 
-      // Pre-computed trailing fan/pack formation behind leaders so even 10 cats look like a lively pack!
+      // Pre-computed trailing fan/pack formation behind leaders — bounded vertically so even 220+ cats NEVER clip bottom edge!
       const SWARM_SLOTS = [];
-      for (let i = 0; i < MAX_VISUAL_CATS; i++) {
-        if (i < 2) {
-          SWARM_SLOTS.push({ dx: 0, dy: 0, coat: 'tux', ph: i });
-        } else {
-          const k = i - 2; // 0..217 follower index
-          const row = Math.floor(Math.sqrt(k * 1.45));
-          const inRow = k - Math.floor((row * row) / 1.45);
-          const rowCap = Math.max(3, Math.floor(3 + row * 1.6));
-          const spread = Math.min(118, 26 + row * 12);
-          const frac = rowCap <= 1 ? 0 : ((inRow % rowCap) / (rowCap - 1) - 0.5) * 2;
-          const jitterX = Math.sin(i * 12.7) * 5;
-          const jitterY = Math.cos(i * 7.3) * 4;
-          const dx = frac * spread + jitterX;
-          const dy = 24 + row * 15 + jitterY;
-          const coat = ['orange', 'tux', 'blue', 'calico', 'cream'][i % 5];
-          SWARM_SLOTS.push({ dx, dy, coat, ph: i * 0.75 });
+      (function buildSwarmSlots() {
+        SWARM_SLOTS.push({ dx: 0, dy: 0, coat: 'tux', ph: 0 });
+        SWARM_SLOTS.push({ dx: 0, dy: 0, coat: 'tux', ph: 1 });
+        // 13 compact expanding rows hold 218 followers within dy in [24, 184] -> max y = 508 + 184 + 10 = 702 < 746!
+        const rowCounts = [4, 6, 9, 12, 15, 18, 20, 22, 23, 24, 24, 22, 19];
+        let idx = 2;
+        for (let row = 0; row < rowCounts.length && idx < MAX_VISUAL_CATS; row++) {
+          const cap = rowCounts[row];
+          const spread = Math.min(142, 34 + row * 12.5);
+          const baseDy = 24 + row * 12.8;
+          for (let j = 0; j < cap && idx < MAX_VISUAL_CATS; j++, idx++) {
+            const frac = cap <= 1 ? 0 : (j / (cap - 1) - 0.5) * 2;
+            const jitterX = Math.sin(idx * 12.7) * 4.5;
+            const jitterY = Math.cos(idx * 7.3) * 3.0;
+            const dx = frac * spread + jitterX;
+            const dy = Math.min(184, baseDy + jitterY);
+            const coat = ['orange', 'tux', 'blue', 'calico', 'cream'][idx % 5];
+            SWARM_SLOTS.push({ dx, dy, coat, ph: idx * 0.75 });
+          }
         }
-      }
+      })();
 
-      let state = 'start'; // start | playing | boss | victory | gameover
+      let state = 'start'; // start | playing | boss | paused | victory | gameover
+      let pausedFromState = 'playing';
       let stageIdx = 0; // 0 = 1堡 (120), 1 = 2堡 (280), 2 = 3堡 (520)...
       let crowdCount = 10;
       let peakCrowd = 10;
@@ -959,13 +963,14 @@
             ctx.beginPath(); ctx.arc(crowdX, baseY, 72 + Math.sin(tSec * 12) * 4, 0, Math.PI * 2); ctx.stroke();
           }
 
-          // Render swarm back-to-front (all followers clearly visible in trailing pack!)
+          // Render swarm back-to-front (all followers clearly visible in trailing pack, guaranteed zero bottom clip!)
           for (let i = drawN - 1; i >= 2; i--) {
             const sl = SWARM_SLOTS[i];
-            const bob = Math.abs(Math.sin(tSec * 15 + sl.ph)) * 5;
-            const catR = drawN <= 35 ? 11.5 : (isMega && i < 20 ? 11.5 : 9.2);
+            const bob = Math.abs(Math.sin(tSec * 15 + sl.ph)) * 4;
+            const catR = drawN <= 35 ? 11.2 : (drawN <= 100 ? 9.5 : (isMega && i < 20 ? 10.6 : 8.4));
             const cx = Math.max(TRACK_L + 12, Math.min(TRACK_R - 12, crowdX + sl.dx));
-            drawMiniCat(cx, baseY + sl.dy - bob, catR, sl.coat, isMega && i < 24);
+            const cy = Math.min(VH - catR - 14, baseY + sl.dy - bob);
+            drawMiniCat(cx, cy, catR, sl.coat, isMega && i < 24);
           }
 
           // Real photo leaders: 小商 & 小夏 right at front!
@@ -1004,24 +1009,29 @@
         ctx.fillRect(0, 0, VW, 48);
         let hx = 10;
         if (HAS_LOBBY_BACK) {
-          drawCanvasButton('btn_lobby', hx, 9, 58, 30, '← 大厅', '#334155', '#1e293b', '#f8fafc', 11, () => { window.location.href = '/'; });
-          hx += 64;
+          drawCanvasButton('btn_lobby', hx, 9, 54, 30, '← 大厅', '#334155', '#1e293b', '#f8fafc', 11, () => { window.location.href = '/'; });
+          hx += 60;
         }
         ctx.fillStyle = '#fde68a'; ctx.font = '800 12px ui-monospace, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(`🏰${stageIdx + 1}堡`, hx, 24); hx += 46;
-        ctx.fillStyle = '#ffffff'; ctx.fillText(`分 ${score}`, hx, 24); hx += 74;
+        ctx.fillText(`🏰${stageIdx + 1}堡`, hx, 24); hx += 42;
+        ctx.fillStyle = '#ffffff'; ctx.fillText(`分${score}`, hx, 24); hx += 64;
         ctx.fillStyle = '#7dd3fc'; ctx.fillText(`🐟${totalCoins}`, hx, 24);
 
-        const soundLabels = ['🔇 静音', '🔔 音效', '🔊 配乐'];
-        drawCanvasButton('btn_sound', VW - 86, 9, 76, 30, soundLabels[soundMode], '#334155', '#1e293b', '#f8fafc', 11, () => {
+        const soundLabels = ['🔇静音', '🔔音效', '🔊配乐'];
+        const showPauseBtn = (state === 'playing' || state === 'boss' || state === 'paused');
+        const soundBtnX = showPauseBtn ? VW - 134 : VW - 74;
+        drawCanvasButton('btn_sound', soundBtnX, 9, 64, 30, soundLabels[soundMode], '#334155', '#1e293b', '#f8fafc', 11, () => {
           soundMode = (soundMode + 1) % 3;
           STORE.set(KEY_SOUND, soundMode);
           syncBgm();
           if (soundMode > 0) playMp3('boss_hit', 0.55, 1.3);
         });
+        if (showPauseBtn) {
+          drawCanvasButton('btn_pause', VW - 64, 9, 54, 30, state === 'paused' ? '▶继续' : '⏸暂停', '#475569', '#334155', '#ffffff', 11, togglePause);
+        }
 
         // Live In-Run Overtake Rank Pill + Boss Distance Progress Bar
-        if (state === 'playing' || state === 'boss') {
+        if (state === 'playing' || state === 'boss' || state === 'paused') {
           const { rank, nextTarget } = getRankInfo(score);
           const rankTxt = nextTarget ? `🏆 第 ${rank} 名 · 差 ${nextTarget.score - score} 分超 ${nextTarget.name}` : `👑 全服第 1 名！猫群传奇！`;
           ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
@@ -1048,7 +1058,7 @@
           ctx.restore();
         }
 
-        // 10. PURE CANVAS START (Issue #7: Big Title + Giant Start Button only, tap anywhere!)
+        // 10. PURE CANVAS START & PAUSE (Issue #7: Big Title + Giant Button only, tap anywhere!)
         if (state === 'start') {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
           ctx.fillRect(0, 48, VW, VH - 48);
@@ -1067,18 +1077,33 @@
           drawCanvasButton('btn_start', 64, 374, VW - 128, 64, '🐾 开始游戏', '#f59e0b', '#ea580c', '#ffffff', 22, () => {
             initStage(0, false);
           });
+        } else if (state === 'paused') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+          ctx.fillRect(0, 48, VW, VH - 48);
+
+          // Tap anywhere below top bar resumes immediately!
+          registerBtn('resume_anywhere', 0, 48, VW, VH - 48, togglePause);
+
+          ctx.fillStyle = 'rgba(26, 35, 54, 0.95)';
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(38, 240, VW - 76, 236, 26); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#ffffff'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('猫群暂歇中', VW * 0.5, 314);
+
+          drawCanvasButton('btn_resume', 64, 374, VW - 128, 64, '▶ 继续冲锋', '#f59e0b', '#ea580c', '#ffffff', 22, togglePause);
         } else if (state === 'victory' || state === 'gameover') {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
           ctx.fillRect(0, 48, VW, VH - 48);
 
           ctx.fillStyle = 'rgba(26, 35, 54, 0.97)';
           ctx.strokeStyle = state === 'victory' ? '#fbbf24' : '#f87171'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.roundRect(18, 62, VW - 36, 654, 22); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(16, 54, VW - 32, 682, 20); ctx.fill(); ctx.stroke();
 
           const isWin = state === 'victory';
           ctx.fillStyle = isWin ? '#fde047' : '#fca5a5';
-          ctx.font = '900 22px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(isWin ? `🏆 冲垮第 ${stageIdx + 1} 堡！大获全胜！` : (bossHp > 0 && trackElapsed >= TRACK_DURATION - 1 ? `🔥 差 ${bossHp} 只猫就冲垮城堡！` : '😿 猫群走散啦！再来冲锋！'), VW * 0.5, 96);
+          ctx.font = '900 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isWin ? `🏆 冲垮第 ${stageIdx + 1} 堡！大获全胜！` : (bossHp > 0 && trackElapsed >= TRACK_DURATION - 1 ? `🔥 差 ${bossHp} 只猫就冲垮城堡！` : '😿 猫群走散啦！再来冲锋！'), VW * 0.5, 80);
 
           // 3 Stat Boxes
           const stats = [
@@ -1087,69 +1112,83 @@
             { v: `${crowdCount}只 / ${runTime.toFixed(1)}s`, l: '剩余 / 用时' }
           ];
           stats.forEach((st, i) => {
-            const sx0 = 30 + i * 124;
+            const sx0 = 28 + i * 124;
             ctx.fillStyle = 'rgba(255,255,255,0.08)';
-            ctx.beginPath(); ctx.roundRect(sx0, 118, 114, 52, 12); ctx.fill();
-            ctx.fillStyle = '#fbbf24'; ctx.font = '900 15px ui-monospace, sans-serif';
-            ctx.fillText(st.v, sx0 + 57, 137);
+            ctx.beginPath(); ctx.roundRect(sx0, 98, 116, 44, 10); ctx.fill();
+            ctx.fillStyle = '#fbbf24'; ctx.font = '900 14px ui-monospace, sans-serif';
+            ctx.fillText(st.v, sx0 + 58, 114);
             ctx.fillStyle = '#94a3b8'; ctx.font = '700 10px system-ui, sans-serif';
-            ctx.fillText(st.l, sx0 + 57, 157);
+            ctx.fillText(st.l, sx0 + 58, 132);
           });
 
-          // Settlement Top-8 NPC Leaderboard (100% Canvas!)
+          // Settlement Full Top-8 NPC Leaderboard (100% Canvas, ZERO truncation!)
           const rows = NPC_BOARD.map(r => ({ name: r.name, score: r.score, me: false }));
           rows.push({ name: '🐾 你（小商小夏猫群）', score, me: true });
           rows.sort((a, b) => b.score - a.score);
           const myIdx = rows.findIndex(r => r.me);
-          // Show top 5 + player if outside top 5
-          const showRows = rows.slice(0, 5);
-          if (myIdx >= 5) showRows[4] = Object.assign({ realRank: myIdx + 1 }, rows[myIdx]);
+          // Always show complete #1–#8, plus #9 row if player is #9!
+          const showRows = rows.slice(0, 8).map((r, i) => Object.assign({ realRank: i + 1 }, r));
+          if (myIdx >= 8) showRows.push(Object.assign({ realRank: myIdx + 1 }, rows[myIdx]));
 
-          ctx.fillStyle = '#cbd5e1'; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'left';
-          ctx.fillText(`🏆 实时总榜（当前第 ${myIdx + 1} 名 · 收获 +${runCoins} 🐟）`, 32, 192);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(`🏆 Top 8 总榜（当前第 ${myIdx + 1} 名 · 收获 +${runCoins} 🐟）`, 30, 158);
 
+          const rowH = showRows.length > 8 ? 19 : 21;
+          const rowStep = showRows.length > 8 ? 21 : 23;
           showRows.forEach((r, idx) => {
-            const ry = 206 + idx * 28;
-            const rk = r.realRank || (idx + 1);
+            const ry = 170 + idx * rowStep;
+            const rk = r.realRank;
             ctx.fillStyle = r.me ? 'rgba(245, 158, 11, 0.28)' : 'rgba(255,255,255,0.05)';
-            ctx.beginPath(); ctx.roundRect(30, ry, VW - 60, 24, 8); ctx.fill();
-            if (r.me) { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.stroke(); }
+            ctx.beginPath(); ctx.roundRect(28, ry, VW - 56, rowH, 7); ctx.fill();
+            if (r.me) { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.4; ctx.stroke(); }
             ctx.fillStyle = r.me ? '#fde68a' : '#e2e8f0';
             ctx.font = `${r.me ? '800' : '600'} 11px system-ui, sans-serif`;
-            ctx.textAlign = 'left'; ctx.fillText(`#${rk}  ${r.name}`, 40, ry + 12);
+            ctx.textAlign = 'left'; ctx.fillText(`#${rk}  ${r.name}`, 38, ry + rowH * 0.5);
             ctx.textAlign = 'right'; ctx.font = '800 11px ui-monospace, monospace';
-            ctx.fillText(String(r.score), VW - 40, ry + 12);
+            ctx.fillText(String(r.score), VW - 38, ry + rowH * 0.5);
           });
 
           // Interactive Upgrade Shop right on settlement screen!
-          drawShopStrip(366);
+          drawShopStrip(374);
 
           // Share-to-Revive Button (+50 cats!) on defeat when !reviveUsed
-          let btnY = 486;
+          let btnY = 482;
           if (!isWin && !reviveUsed) {
             const revTxt = bossHp > 0 && trackElapsed >= TRACK_DURATION - 1
               ? `📤 差 ${bossHp} 只！分享复活 +50 只猫再冲一次`
               : '📤 分享好友 · 满血复活 +50 只猫再冲！';
-            drawCanvasButton('btn_revive', 30, btnY, VW - 60, 48, revTxt, '#10b981', '#059669', '#ffffff', 14, triggerShareRevive);
-            btnY += 58;
+            drawCanvasButton('btn_revive', 28, btnY, VW - 56, 46, revTxt, '#10b981', '#059669', '#ffffff', 14, triggerShareRevive);
+            btnY += 56;
           }
 
           if (isWin) {
-            drawCanvasButton('btn_next', 30, btnY, VW - 60, 50, `🏰 继续连闯第 ${stageIdx + 2} 堡（需 ${BOSS_HP_LIST[Math.min(BOSS_HP_LIST.length - 1, stageIdx + 1)]} 只猫）`, '#f59e0b', '#ea580c', '#ffffff', 14, () => {
+            drawCanvasButton('btn_next', 28, btnY, VW - 56, 46, `🏰 继续连闯第 ${stageIdx + 2} 堡（需 ${BOSS_HP_LIST[Math.min(BOSS_HP_LIST.length - 1, stageIdx + 1)]} 只猫）`, '#f59e0b', '#ea580c', '#ffffff', 14, () => {
               initStage(stageIdx + 1, true);
             });
-            btnY += 60;
+            btnY += 56;
           }
 
           // Bottom row: Replay + Export Poster
-          const halfW = (VW - 70) * 0.5;
-          drawCanvasButton('btn_replay', 30, btnY, halfW, 46, '🔁 再冲一局', '#3b82f6', '#2563eb', '#ffffff', 14, () => {
+          const halfW = (VW - 66) * 0.5;
+          drawCanvasButton('btn_replay', 28, btnY, halfW, 44, '🔁 再冲一局', '#3b82f6', '#2563eb', '#ffffff', 14, () => {
             initStage(0, false);
           });
-          drawCanvasButton('btn_poster', 40 + halfW, btnY, halfW, 46, '📸 存战绩海报', '#475569', '#334155', '#f8fafc', 13, exportPoster);
+          drawCanvasButton('btn_poster', 38 + halfW, btnY, halfW, 44, '📸 存战绩海报', '#475569', '#334155', '#f8fafc', 13, exportPoster);
         }
 
         ctx.restore();
+      }
+
+      function togglePause() {
+        if (state === 'playing' || state === 'boss') {
+          pausedFromState = state;
+          state = 'paused';
+          dragging = false;
+          syncBgm();
+        } else if (state === 'paused') {
+          state = pausedFromState || 'playing';
+          syncBgm();
+        }
       }
 
       // ============================================================
@@ -1257,13 +1296,22 @@
       const keys = {};
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
-        if (e.code === 'Space' || e.code === 'Enter') {
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          if (state === 'playing' || state === 'boss' || state === 'paused') {
+            e.preventDefault();
+            togglePause();
+          }
+        } else if (e.code === 'Space' || e.code === 'Enter') {
           unlockAudio();
-          if (state === 'start' || state === 'gameover') initStage(0, false);
-          else if (state === 'victory') initStage(stageIdx + 1, true);
+          if (state === 'paused') { e.preventDefault(); togglePause(); }
+          else if (state === 'start' || state === 'gameover') { e.preventDefault(); initStage(0, false); }
+          else if (state === 'victory') { e.preventDefault(); initStage(stageIdx + 1, true); }
         }
       });
       window.addEventListener('keyup', e => { keys[e.code] = false; });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && (state === 'playing' || state === 'boss')) togglePause();
+      });
 
       // Main 60fps Loop
       let last = performance.now();
@@ -1275,7 +1323,7 @@
           if (keys['ArrowLeft'] || keys['KeyA']) targetX -= spd * dt;
           if (keys['ArrowRight'] || keys['KeyD']) targetX += spd * dt;
         }
-        update(dt);
+        if (state !== 'paused') update(dt);
         render(now);
         requestAnimationFrame(loop);
       }
