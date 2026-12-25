@@ -744,7 +744,7 @@
           </p>
           <div class="hero-cta-row">
             <a href="#arcade" class="btn-primary" data-i18n="ctaPlay">🎮 立刻挑选游戏</a>
-            <a href="/games/cat-yard/" class="btn-secondary" data-i18n="ctaNew">✨ 试玩最新《喵喵小后院》</a>
+            <a href="/games/cat-rush/" class="btn-secondary" data-i18n="ctaNew">✨ 试玩最新《猫群大冲锋》</a>
           </div>
         </div>
 
@@ -772,7 +772,7 @@
               <div class="stat-lbl" data-i18n="statScore">最高分总和 🏆</div>
             </div>
             <div class="stat-box">
-              <div id="stat-games-count" class="stat-val">6</div>
+              <div id="stat-games-count" class="stat-val">7</div>
               <div class="stat-lbl" data-i18n="statGames">可玩小游戏 🎮</div>
             </div>
           </div>
@@ -789,7 +789,7 @@
         </div>
 
         <div class="filter-tabs" role="tablist" aria-label="游戏分类">
-          <button class="tab-btn active" data-filter="all" data-i18n="filterAll">全部 (6)</button>
+          <button class="tab-btn active" data-filter="all" data-i18n="filterAll">全部 (7)</button>
           <button class="tab-btn" data-filter="duo" data-i18n="filterDuo">双猫主角</button>
           <button class="tab-btn" data-filter="action" data-i18n="filterAction">跳跃跑酷</button>
           <button class="tab-btn" data-filter="casual" data-i18n="filterCasual">合成解压</button>
@@ -797,11 +797,29 @@
       </div>
 
       <div id="games-grid" class="games-grid">
-        <!-- 6. Cat Yard (Newest!) -->
+        <!-- 7. Cat Rush (Newest!) -->
+        <a class="game-card" href="/games/cat-rush/" data-cats="duo action" data-best-key="sx_rush_best">
+          <div class="game-cover-wrap">
+            <img src="/assets/cover-cat-rush.png" alt="小商小夏 · 猫群大冲锋" loading="eager" />
+            <span class="new-ribbon" data-i18n="badgeNew">NEW · 爆款</span>
+            <span class="best-ribbon hidden"></span>
+          </div>
+          <div class="game-body">
+            <div class="game-tags">
+              <span class="tag" data-i18n="tagRush1">猫群冲锋</span>
+              <span class="tag sage" data-i18n="tagCommon">升级 · NPC · 排名</span>
+            </div>
+            <h3 class="game-title" data-i18n="g7Title">小商小夏 · 猫群大冲锋</h3>
+            <p class="game-desc" data-i18n="g7Desc">单指拖动百猫狂飙！穿过 +25 / ×2 / 窄金门 ×3 滚雪球暴增，踩团团加速、抢橘座护盾，一举冲垮巨型罐头城堡 Boss！</p>
+            <span class="game-play-btn" data-i18n="playNow">立即开玩 →</span>
+          </div>
+        </a>
+
+        <!-- 6. Cat Yard -->
         <a class="game-card" href="/games/cat-yard/" data-cats="duo casual" data-best-key="sx_yard_best">
           <div class="game-cover-wrap">
             <img src="/assets/cover-cat-yard.png" alt="小商小夏 · 喵喵小后院" loading="eager" />
-            <span class="new-ribbon" data-i18n="badgeNew">NEW · 最新</span>
+            <span class="new-ribbon" data-i18n="badgeYard">图鉴收集</span>
             <span class="best-ribbon hidden"></span>
           </div>
           <div class="game-body">
@@ -966,7 +984,7 @@
           heroTitle: '欢迎来到小商小夏的<br />纯猫咪游戏游乐场',
           heroDesc: '每一款游戏都以黑白奶牛兄妹小商（黄围巾）与小夏为主角。支持手机竖屏与电脑畅玩，内置等级养成、邻居猫咪 NPC 互动、实时超车排行榜与战绩海报导出。',
           ctaPlay: '🎮 立刻挑选游戏',
-          ctaNew: '✨ 试玩最新《喵喵小后院》',
+          ctaNew: '✨ 试玩最新《猫群大冲锋》',
           shangName: '小商',
           shangRole: '黄围巾 · 馆长哥哥',
           xiaName: '小夏',
@@ -977,16 +995,18 @@
           statGames: '可玩小游戏 🎮',
           arcadeTitle: '猫咪游戏大厅',
           arcadeDesc: '全系列标配：局内升级戴皇冠 · 跨局小鱼干养成 · 团团/橘座/布丁 NPC · 实时冲榜',
-          filterAll: '全部 (6)',
+          filterAll: '全部 (7)',
           filterDuo: '双猫主角',
           filterAction: '跳跃跑酷',
           filterCasual: '合成解压',
-          badgeNew: 'NEW · 最新',
+          badgeNew: 'NEW · 爆款',
+          badgeYard: '图鉴收集',
           badgeMerge: '爆款合成',
           badgeHot: '人气推荐',
           badgeUpgrade: '升级版',
           badgeCoop: '1P / 2P 同屏',
           badgeBreeds: '4种花色',
+          tagRush1: '猫群冲锋',
           tagYard1: '猫咪后院',
           tagMerge1: '物理合成',
           tagSky1: '竖屏攀登',
@@ -994,6 +1014,8 @@
           tagMat1: '双猫合作',
           tagFish1: '经典接鱼',
           tagCommon: '升级 · NPC · 排名',
+          g7Title: '小商小夏 · 猫群大冲锋',
+          g7Desc: '单指拖动百猫狂飙！穿过 +25 / ×2 / 窄金门 ×3 滚雪球暴增，踩团团加速、抢橘座护盾，一举冲垮巨型罐头城堡 Boss！',
           g6Title: '小商小夏 · 喵喵小后院',
           g6Desc: '单指极速撸猫经营！撒小鱼干招猫、摇逗猫棒全场爆心，集齐 10 只后院猫咪图鉴，小商拍照营业双倍分、小夏害羞掉鱼干！',
           g5Title: '小商小夏 · 喵喵合成大贴贴',
@@ -1022,8 +1044,8 @@
           footerSlogan: '小商小夏的纯猫咪小游戏游乐场 · robipaw.com',
           footerNote: '© 2026 RobiPaw · 纯网页零下载，持续上新中 🐾',
           bestPrefix: '最高 ',
-          shangLines: ['喵呜~ 欢迎来我家玩游戏！', '新开的《喵喵小后院》超热闹，快给我拍营业照！', '记得多赚小鱼干升级哦~'],
-          xiaLines: ['咪~ 别拍我，去玩游戏吧！', '后院里我藏了隐藏小鱼干，快来找我~', '垫上时间两个人一起玩最好玩🐾']
+          shangLines: ['喵呜~ 欢迎来我家玩游戏！', '快带百只小猫冲进《猫群大冲锋》推倒罐头堡！', '记得多赚小鱼干升级哦~'],
+          xiaLines: ['咪~ 别拍我，去玩游戏吧！', '穿 ×3 窄金门的时候拉稳我呀~', '垫上时间两个人一起玩最好玩🐾']
         },
         en: {
           brandSub: 'Shang & Xia · Cat Arcade',
@@ -1031,7 +1053,7 @@
           heroTitle: 'Welcome to Shang & Xia’s<br />Pure Cat Mini-Games Arcade',
           heroDesc: 'Playable right in your mobile or desktop browser. Starring real tuxedo cat siblings Shang & Xia—featuring in-run leveling, persistent fish-coin upgrades, lively cat NPCs, and live overtake leaderboards.',
           ctaPlay: '🎮 Browse All Games',
-          ctaNew: '✨ Play New: Cat Yard',
+          ctaNew: '✨ Play New: Cat Rush',
           shangName: 'Shang',
           shangRole: 'Yellow Scarf · Big Bro',
           xiaName: 'Xia',
@@ -1042,16 +1064,18 @@
           statGames: 'Playable Games 🎮',
           arcadeTitle: 'Cat Games Arcade',
           arcadeDesc: 'Every game includes: Level-up cosmetics · Fish-coin upgrades · Interactive Cat NPCs · Live Rankings',
-          filterAll: 'All (6)',
+          filterAll: 'All (7)',
           filterDuo: 'Twin Cats',
           filterAction: 'Jump & Run',
           filterCasual: 'Merge & Catch',
-          badgeNew: 'NEW',
+          badgeNew: 'NEW · HIT',
+          badgeYard: 'COLLECT',
           badgeMerge: 'HOT MERGE',
           badgeHot: 'POPULAR',
           badgeUpgrade: 'UPGRADED',
           badgeCoop: '1P / 2P CO-OP',
           badgeBreeds: '4 BREEDS',
+          tagRush1: 'Mob Rush',
           tagYard1: 'Cat Yard',
           tagMerge1: 'Suika Merge',
           tagSky1: 'Sky Bounce',
@@ -1059,6 +1083,8 @@
           tagMat1: 'Twin Co-op',
           tagFish1: 'Classic Catch',
           tagCommon: 'Upgrades · NPCs · Rank',
+          g7Title: 'Shang & Xia: Cat Rush',
+          g7Desc: 'Swipe your cat swarm through +25, ×2 & narrow ×3 golden gates to snowball into 200+ cats and smash the giant Tuna Castle Boss!',
           g6Title: 'Shang & Xia: Cat Yard',
           g6Desc: 'Fast one-tap cozy cat yard! Attract 10 collectible cats, wave feather wands for combo bursts & share-extend 25s!',
           g5Title: 'Shang & Xia: Cat Merge',
@@ -1087,8 +1113,8 @@
           footerSlogan: 'Pure Cat Mini-Games Arcade · robipaw.com',
           footerNote: '© 2026 RobiPaw · Zero downloads, new cat games coming soon 🐾',
           bestPrefix: 'Best ',
-          shangLines: ['Meow~ Welcome to our cat arcade!', 'Visit our brand-new Cat Yard and snap my photo for 2x points!', 'Collect fish coins for permanent upgrades!'],
-          xiaLines: ['Mew~ No cameras please, just play!', 'I hid extra fish coins in the Cat Yard!', 'Mat time is always better when we share it 🐾']
+          shangLines: ['Meow~ Welcome to our cat arcade!', 'Lead 200+ cats into Cat Rush and smash the Tuna Castle!', 'Collect fish coins for permanent upgrades!'],
+          xiaLines: ['Mew~ No cameras please, just play!', 'Aim carefully for the golden ×3 gate in Cat Rush!', 'Mat time is always better when we share it 🐾']
         }
       };
 
@@ -1138,12 +1164,13 @@
         applyLang();
       });
 
-      // Read aggregate localStorage stats from all 6 RobiPaw games!
+      // Read aggregate localStorage stats from all 7 RobiPaw games!
       function readInt(k) {
         try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; }
       }
       function syncLocalArcadeStats() {
         const coins =
+          readInt('sx_rush_coins') +
           readInt('sx_yard_coins') +
           readInt('sx_merge_coins') +
           readInt('sx_sky_coins') +
@@ -1151,6 +1178,7 @@
           readInt('sx_cats_coins') +
           readInt('cat_pounce_coins');
         const bestSum =
+          readInt('sx_rush_best') +
           readInt('sx_yard_best') +
           readInt('sx_merge_best') +
           readInt('sx_sky_best') +
