@@ -157,6 +157,33 @@
       .back-pill, .chip-btn, .btn-chip { padding: 4px 7px; font-size: 11px; }
       #btn-sound { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
+  
+    /* === Share-to-Revive CTA === */
+    .btn-revive {
+      width: 100%;
+      min-height: 44px;
+      border: none;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-revive:active { transform: scale(0.97); }
+    .revive-note {
+      font-size: 11px;
+      color: #059669;
+      font-weight: 700;
+      min-height: 15px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .revive-note { color: #34d399; }
+    }
   </style>
 </head>
 <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
@@ -257,6 +284,8 @@
             <span>🍊 橘座送鱼</span>
             <span>🥒 躲开!</span>
           </div>
+          <button id="btn-revive" type="button" class="btn-revive hidden">📤 分享好友 · 满血复活（本局免费 1 次）</button>
+          <div id="revive-note" class="revive-note hidden"></div>
 
           <div class="flex items-center gap-2">
             <button id="btn-start" type="button" class="btn-chip flex-1 py-2 px-4 rounded-xl font-semibold text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shadow-sm">
@@ -320,6 +349,69 @@
       const overlayLegend = document.getElementById('overlay-legend');
       const btnStart = document.getElementById('btn-start');
       const btnPoster = document.getElementById('btn-poster');
+
+      // === Share-to-Revive (1x per run, native Web Share + clipboard fallback) ===
+      let reviveUsed = false;
+      const btnRevive = document.getElementById('btn-revive');
+      const reviveNote = document.getElementById('revive-note');
+      function copyFallback(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Promise.resolve(true);
+        } catch (_) {
+          return Promise.resolve(false);
+        }
+      }
+      function triggerShareRevive(gameName, getScore, onRevive) {
+        if (reviveUsed) return;
+        const sc = getScore();
+        const shareUrl = (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0)
+          ? window.location.href
+          : 'robipaw.com';
+        const shareText = `我在 RobiPaw 玩《${gameName}》拿下 ${sc} 分！快来帮小商小夏满血复活冲榜 🐾`;
+        const finishRevive = (msg) => {
+          reviveUsed = true;
+          if (btnRevive) btnRevive.classList.add('hidden');
+          if (reviveNote) reviveNote.textContent = '';
+          onRevive(msg);
+        };
+        if (navigator.share) {
+          const payload = { title: `RobiPaw · ${gameName}`, text: shareText };
+          if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) {
+            payload.url = shareUrl;
+          }
+          navigator.share(payload)
+            .then(() => finishRevive('💖 分享成功！已满血复活！'))
+            .catch(err => {
+              if (err && err.name === 'AbortError') {
+                if (reviveNote) reviveNote.textContent = '发给任意好友后即可立即满血复活哦~';
+              } else {
+                copyFallback(`${shareText} ${shareUrl}`).then(() => {
+                  if (reviveNote) reviveNote.textContent = '✅ 战绩文案已复制，快发给好友！正在复活...';
+                  setTimeout(() => finishRevive('💖 分享复活成功！'), 420);
+                });
+              }
+            });
+        } else {
+          copyFallback(`${shareText} ${shareUrl}`).then(() => {
+            if (reviveNote) reviveNote.textContent = '✅ 挑战链接已复制！发给好友炫耀，正在满血复活...';
+            setTimeout(() => finishRevive('💖 分享复活成功！'), 450);
+          });
+        }
+      }
+
 
       // ---------- Cat Breeds ----------
       const COATS = [
@@ -592,6 +684,8 @@
       function syncSoundUI() { const m = Sound.getMode(); soundIcon.textContent = m === 'all' ? '🔊 配乐+音效' : m === 'sfx' ? '🔔 仅音效' : '🔇 已静音'; }
 
       function showOverlay(mode) {
+        if (btnRevive) btnRevive.classList.toggle('hidden', mode !== 'gameover' || reviveUsed);
+        if (reviveNote) { reviveNote.classList.toggle('hidden', mode !== 'gameover' || reviveUsed); if (mode !== 'gameover') reviveNote.textContent = ''; }
         if (mode === 'none') {
           overlay.classList.add('opacity-0', 'pointer-events-none');
           btnPause.classList.remove('hidden'); btnPause.textContent = '暂停'; liveRankBar.classList.remove('hidden');
@@ -746,6 +840,7 @@
       }
 
       function startGame() {
+        reviveUsed = false; if (btnRevive) btnRevive.classList.add('hidden'); if (reviveNote) { reviveNote.classList.add('hidden'); reviveNote.textContent = ''; }
         Sound.unlock();
         score = 0; runCoins = 0; hearts = MAX_HEARTS; currentLv = 1; currentRank = 8; overtakenIds = new Set();
         combo = 0; maxCombo = 0; fishCaught = 0; elapsed = 0; spawnTimer = 0.25; npcCooldown = 9.0;
@@ -1109,6 +1204,23 @@
       btnStart.addEventListener('click', () => { Sound.unlock(); if (state === 'paused') togglePause(); else startGame(); });
       btnPause.addEventListener('click', togglePause);
       btnPoster.addEventListener('click', exportPoster);
+      if (btnRevive) btnRevive.addEventListener('click', () => {
+        Sound.unlock();
+        triggerShareRevive('喵星扑小鱼', () => score, () => {
+
+          hearts = Math.min(MAX_HEARTS, 2);
+          items.length = 0;
+          hasShield = true;
+          feverTimer = Math.max(feverTimer, 2.5);
+          state = 'playing';
+          Sound.fever();
+          Sound.startBgm();
+          syncHUD();
+          showOverlay('none');
+          spawnPopup(W * 0.5, H * 0.36, '💖 分享复活！满血继续扑鱼！', '#10b981');
+        
+        });
+      });
       btnCoat.addEventListener('click', () => { Sound.unlock(); coatIdx = (coatIdx + 1) % COATS.length; saveStore('cat_pounce_coat', coatIdx); syncCoatUI(); Sound.meow(); });
       upgJumpBtn.addEventListener('click', () => buyUpgrade('jump'));
       upgMagnetBtn.addEventListener('click', () => buyUpgrade('magnet'));
