@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>小商小夏 · 喵喵小后院</title>
+  <link rel="icon" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #f5f2ea;
+      --fg: #1f2430;
+      --muted: #667085;
+      --card: #ffffff;
+      --card-border: #e3dcd0;
+      --border: #d5cdc0;
+      --primary: #e8891d;
+      --primary-fg: #ffffff;
+      --secondary: #fef3c7;
+      --secondary-fg: #92400e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131924;
+        --fg: #f3f5f9;
+        --muted: #9aa4b8;
+        --card: #1c2434;
+        --card-border: #2c364d;
+        --border: #384561;
+        --primary: #f5a638;
+        --primary-fg: #1a130b;
+        --secondary: #312718;
+        --secondary-fg: #fde68a;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body, canvas, button, a {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 6px);
+    }
+    button, a { touch-action: manipulation; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .back-pill, .chip-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .back-pill:active, .chip-btn:active { transform: scale(0.95); }
+    .lv-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; background: var(--secondary); color: var(--secondary-fg);
+    }
+    .stat-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800;
+      font-variant-numeric: tabular-nums; font-size: 13px;
+    }
+    .timer-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; background: rgba(232, 137, 29, 0.14); color: var(--primary);
+    }
+    .timer-pill.urgent { background: #ef4444; color: #ffffff; }
+
+    @media (max-width: 420px) {
+      body { padding-left: 6px; padding-right: 6px; }
+      .back-pill, .chip-btn { padding: 4px 6px; font-size: 11px; }
+      #btn-sound { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+
+    #stage-wrap {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: #e6f0e4;
+    }
+    #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+
+    .stage-top-hud {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      pointer-events: none; z-index: 10;
+    }
+    .rank-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.9); color: #1f2430; border: 1px solid rgba(214,206,192,0.9);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); backdrop-filter: blur(8px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 68%;
+    }
+    .dex-pill {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(254,243,199,0.92); color: #92400e; border: 1px solid rgba(245,158,11,0.45);
+      flex-shrink: 0;
+    }
+    @media (prefers-color-scheme: dark) {
+      .rank-pill { background: rgba(28,36,52,0.9); color: #f3f5f9; border-color: rgba(56,69,97,0.9); }
+      .dex-pill { background: rgba(49,39,24,0.92); color: #fde68a; }
+    }
+
+    /* Bottom Dual-Thumb Mobile Action Bar */
+    .mobile-thumb-bar {
+      position: absolute; left: 10px; right: 10px;
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      pointer-events: none; z-index: 14;
+    }
+    .thumb-btn {
+      pointer-events: auto;
+      min-height: 52px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      touch-action: none;
+    }
+    .thumb-btn:active { transform: scale(0.94); }
+    .thumb-btn small { font-size: 10px; font-weight: 600; opacity: 0.9; }
+    .thumb-feed { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; }
+    .thumb-toy { background: linear-gradient(135deg, #ec4899, #db2777); color: #ffffff; }
+    .thumb-btn.cooling { opacity: 0.52; filter: grayscale(0.35); }
+
+    /* Overlay Modal */
+    #overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px; background: rgba(15, 23, 42, 0.38); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      z-index: 25;
+    }
+    .overlay-card {
+      width: 100%; max-width: 368px; max-height: calc(100% - 8px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--card); color: var(--fg); border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 14px 15px; box-shadow: 0 14px 36px rgba(0,0,0,0.22);
+      display: flex; flex-direction: column; gap: 9px; text-align: center;
+    }
+    .cat-header { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .cat-avatars { display: flex; gap: 5px; flex-shrink: 0; }
+    .cat-avatars img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .cat-avatars img.shang { border: 2px solid #f59e0b; }
+    .cat-avatars img.xia { border: 2px solid #10b981; }
+    .title-box { text-align: left; }
+    .title-box h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .title-box p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .summary-cell { padding: 7px 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--card-border); }
+    .summary-cell .val { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; color: var(--primary); }
+    .summary-cell .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .panel-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--card-border);
+    }
+    .ptab { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 9px; cursor: pointer; }
+    .ptab.active { background: var(--card); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .shop-list, .rank-list { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+    .shop-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: 11px; background: var(--bg); border: 1px solid var(--card-border);
+    }
+    .shop-name { font-size: 12px; font-weight: 700; }
+    .shop-desc { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .buy-btn {
+      flex-shrink: 0; border: none; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800;
+      background: var(--primary); color: var(--primary-fg); cursor: pointer;
+    }
+    .buy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .dex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; text-align: left; }
+    .dex-item {
+      padding: 6px 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--card-border);
+      font-size: 11px; display: flex; align-items: center; gap: 6px;
+    }
+    .dex-item.locked { opacity: 0.5; filter: grayscale(1); }
+    .dex-em { font-size: 18px; flex-shrink: 0; }
+
+    .rank-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 9px; border-radius: 9px; background: var(--bg); border: 1px solid var(--card-border); font-size: 12px;
+    }
+    .rank-row.me { background: var(--secondary); border-color: var(--primary); color: var(--secondary-fg); font-weight: 800; }
+
+    .btn-revive {
+      width: 100%; min-height: 44px; border: none; border-radius: 13px; padding: 10px 14px;
+      font-size: 13px; font-weight: 800; color: #ffffff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.34); cursor: pointer;
+    }
+    .btn-revive:active { transform: scale(0.97); }
+    .revive-note { font-size: 11px; color: #059669; font-weight: 700; }
+
+    .btn-row { display: flex; gap: 8px; width: 100%; }
+    .btn-primary {
+      flex: 1; min-height: 44px; border: none; border-radius: 13px; padding: 10px 14px;
+      font-size: 14px; font-weight: 800; background: linear-gradient(135deg, #f59e0b, #e87a14);
+      color: #ffffff; cursor: pointer; box-shadow: 0 4px 14px rgba(232, 122, 20, 0.32);
+    }
+    .btn-secondary {
+      border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px;
+      font-size: 12px; font-weight: 700; background: var(--card); color: var(--fg); cursor: pointer;
+    }
+    .hint-line { font-size: 11px; color: var(--muted); line-height: 1.45; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Single-Row Compact Top HUD -->
+    <div class="hud-bar">
+      <div class="hud-left">
+        <a href="/" class="back-pill" title="返回 RobiPaw 大厅">← 大厅</a>
+        <span id="hud-lv" class="lv-badge">Lv.1</span>
+        <span class="stat-num">💖<span id="hud-score">0</span></span>
+        <span class="stat-num">🐟<span id="hud-coins">0</span></span>
+        <span id="hud-timer" class="timer-pill">60s</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-sound" type="button" class="chip-btn" title="切换音效与配乐">🔊 配乐+音效</button>
+        <button id="btn-menu" type="button" class="chip-btn hidden">菜单</button>
+      </div>
+    </div>
+
+    <!-- Full-Height Yard Stage -->
+    <div id="stage-wrap">
+      <canvas id="game-canvas" aria-label="小商小夏喵喵小后院画布"></canvas>
+
+      <!-- Top In-Stage Rank + Cat Dex Pill -->
+      <div id="stage-hud" class="stage-top-hud hidden">
+        <div id="live-rank-pill" class="rank-pill">🏆 第 9 名 · 差 200 人气超 🫘豆豆小院</div>
+        <div id="dex-pill" class="dex-pill">📖 2/10</div>
+      </div>
+
+      <!-- Bottom Dual-Thumb Mobile Action Bar -->
+      <div id="thumb-bar" class="mobile-thumb-bar hidden">
+        <button id="btn-feed" type="button" class="thumb-btn thumb-feed">
+          <span>🐟 撒小鱼干招猫</span>
+          <small id="feed-sub">立刻唤来新猫</small>
+        </button>
+        <button id="btn-toy" type="button" class="thumb-btn thumb-toy">
+          <span>🪶 摇逗猫棒狂欢</span>
+          <small id="toy-sub">全场爆心连击!</small>
+        </button>
+      </div>
+
+      <!-- Start / Pause / Game Over Overlay -->
+      <div id="overlay">
+        <div class="overlay-card">
+          <div class="cat-header">
+            <div class="cat-avatars">
+              <img id="img-shang" class="shang" alt="小商" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCABwAHADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAABQIEBgcIAwEA/8QAORAAAgEDAgQEAwYFAwUAAAAAAQIDAAQRBRIGITFBBxNRYRRxgQgVIkKRoSMyscHRUmLwJDND4fH/xAAYAQADAQEAAAAAAAAAAAAAAAAAAQIDBP/EAB4RAAICAgMBAQAAAAAAAAAAAAABAhEhMQMSQRMi/9oADAMBAAIRAxEAPwCdgUoCvQAa9A9qys1o+Gab6jqVvpVt8RdSKkQIBY9qdBagniibW/jtdKuN5QgyuFcqPbOOtFjSssvh/WrNoEubcxzxyDIdGBFH0120dcMrD5isn2txqfhzdpqugzzSWO4G60+R8pKvfA7HHQ1fWha3Z8RaTa6rp8vmW1zGHQ9x7H3B5GgNB/V7m2nIECgAdxTBbiRE2KRgUg5JrzaKYqOnxMnt+leF2lKggdaSF+lLhU7+tFhQ5UYFPdPkUpdAc/4ij5YQf5plzxmmE+s2miafdajf3CW1ukjs7s3pywPU8ulJOgcbQTvXiiVpZZFjjQZZ2OAB70J4a1+y4kS6n09/NtopfKWQdHI64qjOOOOdW4/EwiklsdDiyUjGQ8+O7Y6/KrR8DNNXS/DrT25hrtnuiGPTcxx+wFEkhrBIduaUFpQWvQtTY6PAB36VnnXeKNVueMrud8NGsxUJL02Z5Y+laFn2iCUu2xAjbm/0jHWsw6gk41id/wDurCxDPk/iXNTLJrx+k81qSLUNK3jMbFP5GGR9D0NR7wl8RoeDNXu9A1mYQ6bdOZoZGyRBJ3B9A39fnStO12zWzKkSqp5ZUg/sKg3GUFnOfiYZQzk88dRVxIkjWdprWm3wX4a+tptw3DZIDkU8V0PRgfrWKNP1qe0xF5hUr0IOKLniC9BBW6nwR2lP+arqZ2bAEiHP4hy68+lDX4u4fs7ae5m1ezWOAkPiQEg+mOprKkvEWopG5+OusN1Hmtz/AHqMXV3I87PvzuPMCn1CzTOq/aF0WBJV0/T7i5cZCF2CKSOhPeqtudc1vxF1EyXtwRaK5YRDkg55/CP71DdBsXv3BlwIc889/rVjaclpptsBFKkeBjIf/wB/0pa0NZHOo2c81vacNaSEe5v3WLIAJRSeZ/TJrROj6bb6LpdpplquILWJYUHsoxVZeD3DkF1dXHE0g3smYLYkdR+Zs8/l+tWwg71DKKht/Hbh6STbPb3cKZxvwGwfkKPaP4ocL6xJ5cWoxxP2Ew2bvlmsqmV0TBbJP0qQ8JaDqPFGoQ2NhEsk8h2qmcFv+etX0RHZmpdTZNU0K/SzmSQy2sqoyNkZKHHSslW99dhspIUABRgefLHOrX40Fv4TaW2mWF9LcarNEFuZVf8Ahw5HNAP9XvVCie4HmbS2H5ml0KU6JPBdx3ZuGW8CuhARXY4fIP6UC1CeaYFAcLGcNGOWD60NywPU0+spSWRZNuRyR26D/a3+0/tVKNCc+wwJJPPrRTS3WU+XJzA6H0rjdWPkStyIDZYK3VfUH3ByKTalhjaO9UZpUEtSxbxqgUkA5b60CY5bNFdRlmkbe6kIeQpm1mTAZQcjOB70IbO+m6rPaOAkpCjsWxRpNZa5wPh/PK9WYA4+oqPPafBuqSp5lweflDnt+fv7VI+EtDuuIuItN0m+lW2huZlRlJwQnU4UdOXrSaBN6NW+F9idP4C0ZGA3yW4lfByMsSf71LM8sU3srWKztYbaBdsMKLGijsoGAK71gbMwfapJe3axxRsWY4Ax3rZHgX4ax8JaHHqV9Cp1K5XIzg+Uh7Dl1Pes8eCPCya9xfaxSR7o4v4rkAgYB9/etr2qCOFVA5AVq34ZVgzR9pnhKLTI4NX3Kz3lwV6cyQM86oJ0+HiBbBZug7CtMfa0L/d/DqhzsaabKgdwo51mi8U7AR+tMBpBPM020OFHoFAFO3bOC0ImU9SF2n6H/NMo3EMoLLvb07Ci2q6cbSwtbx5HkW5QlSVBUH/nKi80NA/ULksUQsSVxzYYYD37Hlj9KfaHY/GXqW7gCM/zN7nkKZX2j3VjFDJJDtjmxg7T1qaeFnCt1xLxHDZQjzVJLs4OQgA64otBtg3ijQTYJznTduwEx+UqSD+gqPWl4kbQKeXl4IJGefriry8c+EfuKHS71Y8mWAJLnoJEUf1GaoN8mRWRTtz+/pQnYSVBSRJ4AfIjFur/AM0juN7/ADJ/tS9IL2Wq2l4s0e6CdJNyyjPJga43BUwq0kAIblnluFcLWze6u4be3BdpnVIwoyck4xQSbpsbgXNpFOowsiBxz7EZrtmh+gWbafo1laOxZooERiepIAzT+uc2KS+zLopiur6+kGGRQgAyBg/StLW7ZizkGqd+z9w993cJx3sqr5t2TJnexOO3XkP0q4LYkQkcuRrS/wBEtYID418Ftxvwn5EEZe8tJRNEFOCexGcelZK1LQLnTbqayZG8+JirpgZX251u6YhlIIwfXNVV4ieG+jcU3JvJ4PLuwMGSPlvHvTjLxicfTIk+mTpIcpjn/MDnH0FGdF1bUrC3W1msobuyR96rcAjYc9Qeo+VXFceE2mlGRJJGl/KZB0P0qd+HfhNYW8In1iwtrmQcghTKYz1x3pScWsjSZnPifX21O2kgvtqyKg8mOFMJH7D39+9Xd9m3hybT47rWZoBHBNbpBA5HNznJx7e9FuKvs82Os6zPqQv47azdg5to4PxBR1UHOPXt3qx7WxsrWyitbFUjhhVVjjXkqgDAFRJpRqJrGLbyVh9o2yl1HhE3ETgLZyeYzegI28vqRWerKytPuZZNQs5pEJBhlhIxuHUHPetWcS6TZ63E+lXWTFfbonQdPXI+uKGnwk4eseCX0OTc7qxn+IC4JbtkentRFpqmKcMmT9UuVvDutLZ0iTkWY5NWN9n7g1tX4m++54/+ksB+AEZ3Snp+g51yl8NdZ1LVfg7C1Nwm7nIsYRAOmfYVobg3hSy4Q0K30y1jX+Gv43AwXc9SauTpUZxWQ4OQ68q83DpmvTjNecqyLIr4I8QjWOFYk2xRC3/hLGhzhQKs+E5VhVC/Zonjay1OBXVmV1dsDnzHSr3jYA49RWmpE7RxnI3c26e+KF3/AJVwGQsCR0IHSikpQgowDL6UPmkZsrDGqxr1IHes3stEO1HTzETJtbaP/ISEX9TU10a7gbS7dvMjLBBlt2DQW8hadwixxtMBnzZR+FB6gd6Ey38tg58py0e45aTmZW7nHYAdBTQqonszm6tJIwzozoVD4ztyOoqo7vUeIOEy1jqNxAi4JjuSuFmGfnyb26UTuOKr7ayWsAYn8qPtaorqmo6nq1xGt7p80kcb+ZsdtwyPnSaNOOVBThW51XW9ft7qZyNOtAx88gjzWIxhc9R79KmmtXySWMoVmlJHIRjJ/wAVEoeJrryQApjJGDuIOPl6V9HfS37mM3UiTAjaA3U9h7E9R+lVGJnyciHlrxSlvNloGBCbAuwKCM57HrRSLjKwYDzUmjPsMio9Jc+epWeMXDDkSeTnHXDDmT8xn2pq9tHI262kbJ6RycifkehrTqjm+kkTeHiLS5z+G8RT6SZX+tPY5EmG6J0ceqEH+lVi8giI3qR+LHQ9f0pJnlhG8ExndjcuT+46fOk+Ma536hl9ml7e0sdQh8xHlZkYhewx+/zq9fPI5qRj3qkvs56VHb6Fd3jxOksrqolb8wA7VcTzrGuM/v1qJ7N46FvcEsWU4B/Me1cXnjbCjoRncOhpjdXm4AbyFPXlzNMTepEHYMNgONpP8x+dSUPdVYfCmA5bfjeR3yRyoPfWkLbkQowUFV3HnjNIGro8vmSvt2c1Rh+HOO5pMmsWTCRZF2jqrZ7nrSAjV/G8N3GuCuSfnXOSaUjBkYjHTNK1TUozfRl2VY4fzHlnNRjWuI0YtBbHk2cuP7VUYtmcpJBN9RiZiqtkD0704jvULhjtOV2tnOQD0qFRXMgZW5EZ57j29aJ2+okjBat1GjklK3ZLmkebfl8yqAWA5eaB+Ye4/cUiWVnO8c/9Sj8/v8//ALQWDUSNkiNtkjIAJ7elPzeI22ZRtDnOB+VvagB58TFIiiYlixChvzfX1pL5i5AqQR1J5Y9aZllZ96gHd19/alRyCMPhGIySQo5k+1Amf//Z" />
+              <img id="img-xia" class="xia" alt="小夏" src="data:image/jpeg;base64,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" />
+            </div>
+            <div class="title-box">
+              <h1 id="overlay-title">小商小夏 · 喵喵小后院</h1>
+              <p id="overlay-sub">单指撸猫逗玩 · 收集 10 只可爱喵星人图鉴！</p>
+            </div>
+          </div>
+
+          <div id="go-summary" class="summary-grid hidden">
+            <div class="summary-cell">
+              <div id="sum-score" class="val">0</div>
+              <div class="lbl">后院人气</div>
+            </div>
+            <div class="summary-cell">
+              <div id="sum-dex" class="val">2/10</div>
+              <div class="lbl">猫咪图鉴</div>
+            </div>
+            <div class="summary-cell">
+              <div id="sum-coins" class="val">+0 🐟</div>
+              <div class="lbl">收获小鱼干</div>
+            </div>
+          </div>
+
+          <div class="panel-tabs">
+            <button type="button" class="ptab active" data-tab="play">🏡 玩法</button>
+            <button type="button" class="ptab" data-tab="dex">📖 图鉴</button>
+            <button type="button" class="ptab" data-tab="shop">🐟 商店</button>
+            <button type="button" class="ptab" data-tab="rank">🏆 榜单</button>
+          </div>
+
+          <div id="tab-play">
+            <p class="hint-line">
+              📱 <b>单指直接点猫咪</b>满足心愿（👋摸头 / 🐟喂鱼 / 🪶逗玩 / 📸拍照），连击狂飙人气！<br />
+              ✨ <b>小商</b>爱抢镜拍照双倍分 · <b>小夏</b>害羞钻箱掉隐藏小鱼干 · <b>🍊橘座</b>开罐头派对！<br />
+              💥 遇到 <b>🥒小黄瓜 / 🤖扫地机</b> 捣乱，快点两下赶走护住猫猫！
+            </p>
+          </div>
+
+          <div id="tab-dex" class="dex-grid hidden"></div>
+          <div id="tab-shop" class="shop-list hidden"></div>
+          <div id="tab-rank" class="rank-list hidden"></div>
+
+          <button id="btn-revive" type="button" class="btn-revive hidden">📤 分享好友 · 加时 25 秒 + 罐头派对（本局 1 次）</button>
+          <div id="revive-note" class="revive-note hidden"></div>
+
+          <div class="btn-row">
+            <button id="btn-start" type="button" class="btn-primary">🏡 打开后院营业！</button>
+            <button id="btn-poster" type="button" class="btn-secondary hidden">📸 战绩海报</button>
+          </div>
+          <p id="best-line" class="hint-line">最高人气：0 · 累计小鱼干：0 🐟</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+          const r = Array.isArray(radii) ? radii[0] : (radii || 0);
+          const rr = Math.min(r, w * 0.5, h * 0.5);
+          this.moveTo(x + rr, y);
+          this.arcTo(x + w, y, x + w, y + h, rr);
+          this.arcTo(x + w, y + h, x, y + h, rr);
+          this.arcTo(x, y + h, x, y, rr);
+          this.arcTo(x, y, x + w, y, rr);
+          this.closePath();
+          return this;
+        };
+      }
+
+      // ============================================================
+      // 1. PERSISTENT STORAGE & SHOP
+      // ============================================================
+      const STORE = {
+        get(k, fb) { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; } },
+        set(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} },
+        getJSON(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return fb; } },
+        setJSON(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (_) {} }
+      };
+
+      const KEY_BEST = 'sx_yard_best';
+      const KEY_COINS = 'sx_yard_coins';
+      const KEY_SHOP = 'sx_yard_shop_v1';
+      const KEY_DEX = 'sx_yard_dex_v1';
+      const KEY_SOUND = 'sx_yard_sound_mode';
+      const POSTER_WATERMARK = 'robipaw.com · RobiPaw 小商小夏游乐场';
+
+      let bestScore = parseInt(STORE.get(KEY_BEST, '0'), 10) || 0;
+      let totalCoins = parseInt(STORE.get(KEY_COINS, '0'), 10) || 0;
+      const shopState = Object.assign({ food: 0, house: 0, time: 0, toy: 0 }, STORE.getJSON(KEY_SHOP, {}));
+      const unlockedDex = new Set(STORE.getJSON(KEY_DEX, ['shang', 'xia']));
+
+      const SHOP_ITEMS = [
+        { id: 'food',  icon: '🐟', name: '高级猫粮',   max: 5, baseCost: 14, desc: lv => `稀有猫/小商小夏来访率 +${lv * 7}%` },
+        { id: 'house', icon: '🏠', name: '豪华猫窝',   max: 5, baseCost: 16, desc: lv => `永久人气得分 ×${(1 + lv * 0.14).toFixed(2)}` },
+        { id: 'time',  icon: '⏱️', name: '延长营业',   max: 4, baseCost: 18, desc: lv => `每局营业时长 ${60 + lv * 8} 秒` },
+        { id: 'toy',   icon: '🪶', name: '魔法逗猫棒', max: 4, baseCost: 16, desc: lv => `逗猫棒冷却 -${lv * 0.8}s，狂欢加分翻倍` }
+      ];
+      function shopCost(it) { return Math.round(it.baseCost * (1 + (shopState[it.id] || 0) * 0.72)); }
+
+      // ============================================================
+      // 2. 10 CAT ROSTER, 6 YARD SPOTS & LEADERBOARD
+      // ============================================================
+      const CAT_CATALOG = [
+        { id: 'shang',  name: '小商',       em: '🧣', role: '拍照营业双倍分',    pts: 55, coins: 2, rare: 1, photo: 'shang', color: '#f59e0b', bg: '#fef3c7' },
+        { id: 'xia',    name: '小夏',       em: '🖤', role: '躲镜头掉隐藏小鱼干', pts: 55, coins: 3, rare: 1, photo: 'xia',   color: '#10b981', bg: '#ccfbf1' },
+        { id: 'bu',     name: '布丁',       em: '🍮', role: '三花·送6秒双倍人气', pts: 45, coins: 2, rare: 1, coat: 'calico', color: '#d97706', bg: '#fffbeb' },
+        { id: 'tuan',   name: '团团',       em: '🍡', role: '蓝猫·安抚全场加分',  pts: 45, coins: 2, rare: 1, coat: 'blue',   color: '#2563eb', bg: '#dbeafe' },
+        { id: 'ju',     name: '橘座',       em: '🍊', role: '大橘·开6秒罐头派对', pts: 60, coins: 3, rare: 2, coat: 'orange', color: '#ea580c', bg: '#ffedd5' },
+        { id: 'dou',    name: '豆豆',       em: '🫘', role: '小奶牛·活泼爱连击',  pts: 32, coins: 1, rare: 0, coat: 'cow',    color: '#475569', bg: '#f1f5f9' },
+        { id: 'nai',    name: '奶糖',       em: '🍬', role: '布偶猫·温柔呼噜声',  pts: 36, coins: 1, rare: 0, coat: 'cream',  color: '#0284c7', bg: '#e0f2fe' },
+        { id: 'hat',    name: '礼帽黑猫',   em: '🎩', role: '绅士黑猫·稀有贵客',  pts: 75, coins: 3, rare: 2, coat: 'black',  color: '#6366f1', bg: '#e0e7ff' },
+        { id: 'snow',   name: '雪球',       em: '☁️', role: '长毛白猫·稀有萌神',  pts: 80, coins: 3, rare: 2, coat: 'white',  color: '#ec4899', bg: '#fce7f3' },
+        { id: 'lucky',  name: '黄金招财喵', em: '👑', role: '传说锦鲤·爆撒小鱼干', pts: 140, coins: 6, rare: 3, coat: 'gold',  color: '#ca8a04', bg: '#fef08a' }
+      ];
+
+      const SPOTS = [
+        { id: 0, name: '灰绿泡沫垫', icon: '🟩', x: 112, y: 210, fill: '#7ba090', accent: '#56786a' },
+        { id: 1, name: '阳光大纸箱', icon: '📦', x: 308, y: 210, fill: '#d6a972', accent: '#9a6b35' },
+        { id: 2, name: '豪华猫爬架', icon: '🪵', x: 112, y: 362, fill: '#e6c499', accent: '#a8763e' },
+        { id: 3, name: '软绵毛线窝', icon: '🧶', x: 308, y: 362, fill: '#f5b8d1', accent: '#db2777' },
+        { id: 4, name: '金枪鱼食盆', icon: '🍲', x: 112, y: 514, fill: '#fed7aa', accent: '#ea580c' },
+        { id: 5, name: '窗台晒太阳', icon: '🪟', x: 308, y: 514, fill: '#bae6fd', accent: '#0284c7' }
+      ];
+
+      const WISHES = [
+        { kind: 'pet',   icon: '👋', label: '摸摸' },
+        { kind: 'feed',  icon: '🐟', label: '喂鱼' },
+        { kind: 'play',  icon: '🪶', label: '逗玩' },
+        { kind: 'photo', icon: '📸', label: '拍照' }
+      ];
+
+      const LEVEL_XP = [0, 140, 360, 680, 1120, 1750, 2600];
+      const LEVEL_MULT = [1.0, 1.15, 1.32, 1.52, 1.75, 2.0, 2.35];
+      const LEVEL_PERKS = [
+        '',
+        '✨ 挂上后院暖色小彩灯 + 粉蝴蝶结！',
+        '🪵 升级豪华双层猫爬架，来猫更快！',
+        '👑 挂上金牌店长皇冠，人气 ×1.52！',
+        '🌟 稀有猫咪（🎩礼帽/☁️雪球/👑招财喵）概率大涨！',
+        '🎇 解锁星光后院 + 每次连击额外掉鱼！',
+        '🏆 满级五星传奇猫咪后院！'
+      ];
+
+      const NPC_BOARD = [
+        { name: '🫘 豆豆小院',   score: 260 },
+        { name: '🍬 奶糖阳台',   score: 620 },
+        { name: '🍮 布丁花园',   score: 1150 },
+        { name: '🍡 团团茶室',   score: 1850 },
+        { name: '🍊 橘座食堂',   score: 2700 },
+        { name: '🖤 小夏秘密基地', score: 3900 },
+        { name: '🧣 小商旗舰店', score: 5400 },
+        { name: '👑 喵星大庄园', score: 7500 }
+      ];
+
+      // ============================================================
+      // 3. WEB AUDIO (3-MODE SFX + MARIMBA BGM)
+      // ============================================================
+      let soundMode = parseInt(STORE.get(KEY_SOUND, '2'), 10);
+      if (![0, 1, 2].includes(soundMode)) soundMode = 2;
+      let actx = null, compNode = null, bgmTimer = null, bgmStep = 0;
+
+      function ensureAudio() {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        if (!actx) {
+          actx = new C();
+          compNode = actx.createDynamicsCompressor();
+          compNode.threshold.value = -14; compNode.ratio.value = 4;
+          const mg = actx.createGain(); mg.gain.value = 0.85;
+          compNode.connect(mg); mg.connect(actx.destination);
+        }
+        if (actx.state === 'suspended') { try { actx.resume(); } catch (_) {} }
+        try {
+          const b = actx.createBuffer(1, 1, 22050); const s = actx.createBufferSource();
+          s.buffer = b; s.connect(actx.destination); s.start(0);
+        } catch (_) {}
+        return actx;
+      }
+
+      function playTone(freq, dur, type, vol, slide) {
+        if (soundMode === 0) return;
+        const c = ensureAudio(); if (!c) return;
+        const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol || 0.22, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(compNode); o.start(t); o.stop(t + dur + 0.02);
+      }
+
+      function playMeow(high) {
+        if (soundMode === 0) return;
+        const c = ensureAudio(); if (!c) return;
+        const t = c.currentTime, o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
+        o.type = 'sawtooth';
+        const f0 = high ? 560 : 395, fp = high ? 890 : 630, fe = high ? 510 : 360;
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(fp, t + 0.075);
+        o.frequency.exponentialRampToValueAtTime(fe, t + 0.20);
+        flt.type = 'bandpass'; flt.Q.setValueAtTime(3.0, t);
+        flt.frequency.setValueAtTime(high ? 1050 : 760, t);
+        flt.frequency.exponentialRampToValueAtTime(high ? 1850 : 1450, t + 0.08);
+        flt.frequency.exponentialRampToValueAtTime(high ? 960 : 720, t + 0.20);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.24, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.21);
+        o.connect(flt); flt.connect(g); g.connect(compNode); o.start(t); o.stop(t + 0.23);
+      }
+
+      const SCALE = [392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
+      function sfxPet(combo, high) {
+        const f = SCALE[Math.min(SCALE.length - 1, Math.max(0, combo - 1))];
+        playTone(f, 0.14, 'triangle', 0.25, f * 1.15);
+        if (combo % 2 === 1) setTimeout(() => playMeow(high), 45);
+      }
+      function sfxBonk() { playTone(210, 0.12, 'sawtooth', 0.22, 95); }
+      function sfxFeed() { [523.3, 659.3, 784.0].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'sine', 0.2), i * 55)); }
+      function sfxLevelUp() { [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.24), i * 70)); }
+      function sfxEnd() { [523.3, 440.0, 392.0, 523.3].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.2), i * 100)); }
+
+      const BGM_M = [523.3, 659.3, 784.0, 0, 659.3, 587.3, 523.3, 0, 440.0, 523.3, 659.3, 0, 587.3, 523.3, 392.0, 0];
+      function syncBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        if (soundMode !== 2 || state !== 'playing') return;
+        bgmTimer = setInterval(() => {
+          if (soundMode !== 2 || state !== 'playing' || !actx || actx.state !== 'running') return;
+          const n = BGM_M[bgmStep % BGM_M.length];
+          if (n > 0) playTone(n, 0.18, 'sine', 0.06);
+          if (bgmStep % 4 === 0) playTone(partyTimer > 0 ? 329.6 : 261.6, 0.25, 'triangle', 0.05);
+          bgmStep++;
+        }, 280);
+      }
+
+      // ============================================================
+      // 4. CANVAS & VIRTUAL COORDINATE SETUP
+      // ============================================================
+      const imgShang = document.getElementById('img-shang');
+      const imgXia = document.getElementById('img-xia');
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stage-wrap');
+
+      const VW = 420, VH = 690;
+      let dpr = 1, scale = 1, offX = 0, offY = 0;
+      function resizeCanvas() {
+        const r = stageWrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.max(1, Math.round(r.width * dpr));
+        canvas.height = Math.max(1, Math.round(r.height * dpr));
+        scale = Math.min(r.width / VW, r.height / VH);
+        offX = (r.width - VW * scale) * 0.5;
+        offY = (r.height - VH * scale) * 0.5;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function clientToVirtual(cx, cy) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (cx - r.left - offX) / scale, y: (cy - r.top - offY) / scale };
+      }
+
+      // ============================================================
+      // 5. GAME STATE & MECHANICS
+      // ============================================================
+      let state = 'start';
+      let score = 0, runCoins = 0, xp = 0, level = 1;
+      let combo = 0, maxCombo = 1, comboTimer = 0;
+      let timeLeft = 60, bestRankNotified = NPC_BOARD.length + 1;
+      let feedCd = 0, toyCd = 0;
+      let partyTimer = 0, doubleTimer = 0;
+      let spawnTimer = 0.6, pestTimer = 11;
+      let screenShake = 0, toast = null;
+      let reviveUsed = false;
+
+      // 6 spots: null or { type:'cat', cat, wish, life, maxLife, pop, satisfied, hearts } or { type:'pest', kind:'cucumber'|'roomba', hp, life, maxLife, pop }
+      let slotState = [null, null, null, null, null, null];
+      let particles = [];
+      let floats = [];
+
+      function showToast(text, color) { toast = { text, color: color || '#f59e0b', timer: 2.2, maxTimer: 2.2 }; }
+
+      function getRankInfo(sc) {
+        let rank = 1, nextTarget = null;
+        for (const r of NPC_BOARD) {
+          if (sc < r.score) {
+            rank++;
+            if (!nextTarget || r.score < nextTarget.score) nextTarget = r;
+          }
+        }
+        return { rank, nextTarget };
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = 60 + Math.random() * 145;
+          particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 40, r: 3 + Math.random() * 4, color, life: 0.45 + Math.random() * 0.3, maxLife: 0.75 });
+        }
+      }
+
+      function addFloat(x, y, text, color, sc) {
+        floats.push({ x, y, vy: -52, text, color: color || '#1f2430', scale: sc || 1, life: 0.95, maxLife: 0.95 });
+      }
+
+      function pickCatDef() {
+        const rareBoost = (shopState.food || 0) * 0.07 + (level >= 5 ? 0.14 : 0) + (partyTimer > 0 ? 0.12 : 0);
+        const r = Math.random();
+        if (r < 0.05 + rareBoost * 0.32) return CAT_CATALOG.find(c => c.id === 'lucky');
+        if (r < 0.22 + rareBoost * 0.65) {
+          const pool = CAT_CATALOG.filter(c => c.rare === 2);
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+        if (r < 0.68 + rareBoost * 0.3) {
+          const pool = CAT_CATALOG.filter(c => c.rare === 1);
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+        const pool = CAT_CATALOG.filter(c => c.rare === 0);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function spawnCatAt(slotIdx, forceCat) {
+        const cat = forceCat || pickCatDef();
+        const wish = WISHES[Math.floor(Math.random() * WISHES.length)];
+        const isNew = !unlockedDex.has(cat.id);
+        if (isNew) {
+          unlockedDex.add(cat.id);
+          STORE.setJSON(KEY_DEX, Array.from(unlockedDex));
+          totalCoins += 5; runCoins += 5; STORE.set(KEY_COINS, totalCoins);
+          showToast(`📖 图鉴新解锁：${cat.em} ${cat.name}！赠 +5 🐟`, '#ec4899');
+        }
+        slotState[slotIdx] = {
+          type: 'cat',
+          cat,
+          wish,
+          life: 6.2 + Math.random() * 2.5,
+          maxLife: 8.5,
+          pop: 0.45,
+          tapped: 0
+        };
+        const sp = SPOTS[slotIdx];
+        spawnParticles(sp.x, sp.y, cat.color, 8);
+      }
+
+      function spawnRandomCat(forceCat) {
+        const empty = [];
+        for (let i = 0; i < 6; i++) if (!slotState[i]) empty.push(i);
+        if (!empty.length) return false;
+        const idx = empty[Math.floor(Math.random() * empty.length)];
+        spawnCatAt(idx, forceCat);
+        return true;
+      }
+
+      function spawnPest() {
+        const empty = [];
+        for (let i = 0; i < 6; i++) if (!slotState[i]) empty.push(i);
+        if (!empty.length) return;
+        const idx = empty[Math.floor(Math.random() * empty.length)];
+        const kind = Math.random() < 0.55 ? 'cucumber' : 'roomba';
+        slotState[idx] = { type: 'pest', kind, hp: 2, life: 5.5, maxLife: 5.5, pop: 0.5 };
+        showToast(kind === 'cucumber' ? '🥒 小黄瓜闯进后院了！快点两下赶走！' : '🤖 扫地机来捣乱了！快点两下关机！', '#ef4444');
+      }
+
+      function addScore(basePts, x, y, label) {
+        const lvM = LEVEL_MULT[level - 1] || 1;
+        const shopM = 1 + (shopState.house || 0) * 0.14;
+        const buffM = (partyTimer > 0 ? 2 : 1) * (doubleTimer > 0 ? 2 : 1);
+        const comboM = 1 + Math.min(6, Math.max(0, combo - 1)) * 0.18;
+        const pts = Math.max(1, Math.round(basePts * lvM * shopM * buffM * comboM));
+        score += pts;
+        xp += Math.max(5, Math.round(basePts * 0.7));
+
+        while (level < LEVEL_XP.length && xp >= LEVEL_XP[level]) {
+          level++;
+          sfxLevelUp();
+          showToast(`⬆️ 后院升至 Lv.${level}！${LEVEL_PERKS[level - 1]}`, '#f59e0b');
+          spawnParticles(VW * 0.5, 160, '#fbbf24', 22);
+        }
+
+        const { rank } = getRankInfo(score);
+        if (rank < bestRankNotified) {
+          if (bestRankNotified <= NPC_BOARD.length + 1 && score > 0) {
+            const passed = NPC_BOARD[NPC_BOARD.length - rank];
+            if (passed && rank < NPC_BOARD.length + 1) showToast(`🚀 超过 ${passed.name}！升至第 ${rank} 名！`, '#10b981');
+          }
+          bestRankNotified = rank;
+        }
+
+        if (score > bestScore) { bestScore = score; STORE.set(KEY_BEST, bestScore); }
+        addFloat(x, y, label ? `${label} +${pts}` : `+${pts}`, combo >= 3 ? '#ec4899' : '#d97706', combo >= 3 ? 1.16 : 1.0);
+        updateHudDOM();
+      }
+
+      function gainCoins(n, x, y) {
+        if (n <= 0) return;
+        const bonus = partyTimer > 0 ? n * 2 : n;
+        runCoins += bonus; totalCoins += bonus;
+        STORE.set(KEY_COINS, totalCoins);
+        addFloat(x, y - 20, `+${bonus} 🐟`, '#0284c7', 1.02);
+        updateHudDOM();
+      }
+
+      function satisfyCatSlot(idx, fromToy) {
+        const s = slotState[idx];
+        if (!s || s.type !== 'cat') return;
+        const sp = SPOTS[idx];
+        const cat = s.cat;
+
+        combo++; comboTimer = 2.4;
+        if (combo > maxCombo) maxCombo = combo;
+        sfxPet(combo, cat.id === 'xia' || cat.id === 'snow' || cat.id === 'nai');
+
+        let pts = cat.pts;
+        let lbl = `${cat.em} 开心!`;
+
+        // Special character quirks!
+        if (cat.id === 'shang' && s.wish.kind === 'photo') {
+          pts = Math.round(pts * 2);
+          lbl = '📸 小商营业×2!';
+        } else if (cat.id === 'xia' && s.wish.kind === 'photo') {
+          gainCoins(3, sp.x, sp.y - 28);
+          lbl = '📦 小夏躲镜头+3🐟!';
+        } else if (cat.id === 'ju') {
+          partyTimer = Math.max(partyTimer, 6.0);
+          showToast('🍊 橘座开启 6 秒罐头派对！双倍小鱼干+双倍人气！', '#ea580c');
+          lbl = '🍊 罐头派对!';
+        } else if (cat.id === 'bu') {
+          doubleTimer = Math.max(doubleTimer, 6.0);
+          showToast('🍮 布丁送来 6 秒双倍人气祝福！', '#d97706');
+          lbl = '🍮 双倍祝福!';
+        } else if (cat.id === 'tuan') {
+          lbl = '🍡 团团全场安抚!';
+          // Boost all other cats' life
+          for (let j = 0; j < 6; j++) {
+            if (j !== idx && slotState[j] && slotState[j].type === 'cat') slotState[j].life += 2.5;
+          }
+        } else if (cat.id === 'lucky') {
+          screenShake = 0.25;
+          lbl = '👑 招财大暴击!';
+        } else if (fromToy) {
+          pts = Math.round(pts * (1.25 + (shopState.toy || 0) * 0.25));
+          lbl = '🪶 逗猫棒狂欢!';
+        }
+
+        if (combo >= 3) lbl = `🔥${combo}连 ${lbl}`;
+        addScore(pts, sp.x, sp.y - 26, lbl);
+        let cGain = cat.coins + (level >= 6 && combo >= 3 ? 1 : 0);
+        gainCoins(cGain, sp.x, sp.y - 8);
+        spawnParticles(sp.x, sp.y - 10, '#f472b6', 14);
+        slotState[idx] = null;
+      }
+
+      function handleTapAt(vx, vy) {
+        if (state !== 'playing') return;
+        for (let i = 0; i < 6; i++) {
+          const s = slotState[i];
+          if (!s) continue;
+          const sp = SPOTS[i];
+          if (Math.hypot(vx - sp.x, vy - sp.y) <= 72) {
+            if (s.type === 'cat') {
+              satisfyCatSlot(i, false);
+            } else if (s.type === 'pest') {
+              s.hp--;
+              s.pop = 1.25;
+              sfxBonk();
+              screenShake = 0.16;
+              if (s.hp <= 0) {
+                spawnParticles(sp.x, sp.y, '#ef4444', 18);
+                addScore(85, sp.x, sp.y - 20, '💥 赶走捣乱者!');
+                gainCoins(2, sp.x, sp.y);
+                slotState[i] = null;
+              } else {
+                addFloat(sp.x, sp.y - 25, '再点一下赶走!', '#ef4444', 1.0);
+              }
+            }
+            return;
+          }
+        }
+      }
+
+      function triggerFeedSkill() {
+        if (state !== 'playing' || feedCd > 0) return;
+        feedCd = 3.6;
+        sfxFeed();
+        let added = 0;
+        for (let k = 0; k < 3; k++) if (spawnRandomCat()) added++;
+        if (added > 0) showToast(`🐟 撒下香喷喷小鱼干！招来 ${added} 只猫猫！`, '#f59e0b');
+        else showToast('🐟 后院爆满啦！快点猫猫撸起来！', '#f59e0b');
+        updateHudDOM();
+      }
+
+      function triggerToySkill() {
+        if (state !== 'playing' || toyCd > 0) return;
+        toyCd = Math.max(3.2, 7.2 - (shopState.toy || 0) * 0.8);
+        screenShake = 0.24;
+        let hit = 0;
+        for (let i = 0; i < 6; i++) {
+          if (slotState[i] && slotState[i].type === 'cat') {
+            satisfyCatSlot(i, true);
+            hit++;
+          } else if (slotState[i] && slotState[i].type === 'pest') {
+            slotState[i] = null;
+          }
+        }
+        if (hit === 0) {
+          spawnRandomCat(CAT_CATALOG[0]);
+          spawnRandomCat(CAT_CATALOG[1]);
+          showToast('🪶 摇响逗猫棒！小商和小夏跑来啦！', '#ec4899');
+        } else {
+          showToast(`🪶 逗猫棒全场大爆发！一次撸爽 ${hit} 只猫！`, '#ec4899');
+        }
+        updateHudDOM();
+      }
+
+      function resetRun() {
+        score = 0; runCoins = 0; xp = 0; level = 1;
+        combo = 0; maxCombo = 1; comboTimer = 0;
+        timeLeft = 60 + (shopState.time || 0) * 8;
+        bestRankNotified = NPC_BOARD.length + 1;
+        feedCd = 0; toyCd = 0; partyTimer = 0; doubleTimer = 0;
+        spawnTimer = 0.9; pestTimer = 11; screenShake = 0; toast = null;
+        reviveUsed = false;
+        slotState = [null, null, null, null, null, null];
+        particles = []; floats = [];
+        // Instant 30-second joy: Shang & Xia greet you right away on spots 0 & 1!
+        spawnCatAt(0, CAT_CATALOG[0]);
+        spawnCatAt(1, CAT_CATALOG[1]);
+        spawnRandomCat();
+        updateHudDOM();
+      }
+
+      // ============================================================
+      // 6. UPDATE & RENDER
+      // ============================================================
+      function update(dt) {
+        if (state !== 'playing') return;
+        timeLeft -= dt;
+        if (timeLeft <= 0) { timeLeft = 0; endGame(); return; }
+
+        if (feedCd > 0) feedCd = Math.max(0, feedCd - dt);
+        if (toyCd > 0) toyCd = Math.max(0, toyCd - dt);
+        if (partyTimer > 0) partyTimer = Math.max(0, partyTimer - dt);
+        if (doubleTimer > 0) doubleTimer = Math.max(0, doubleTimer - dt);
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+        if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 0; }
+        if (toast) { toast.timer -= dt; if (toast.timer <= 0) toast = null; }
+
+        // Auto cat arrivals (faster with level & party!)
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnRandomCat();
+          const baseInt = Math.max(0.85, 2.05 - level * 0.14);
+          spawnTimer = partyTimer > 0 ? baseInt * 0.55 : baseInt;
+        }
+        // Troublemaker events
+        pestTimer -= dt;
+        if (pestTimer <= 0) {
+          spawnPest();
+          pestTimer = 11 + Math.random() * 5;
+        }
+
+        // Update slots
+        for (let i = 0; i < 6; i++) {
+          const s = slotState[i];
+          if (!s) continue;
+          s.pop += (1 - s.pop) * Math.min(1, dt * 14);
+          s.life -= dt;
+          if (s.life <= 0) {
+            if (s.type === 'pest') {
+              // Pest scares away 1 neighbor cat if ignored
+              for (let j = 0; j < 6; j++) {
+                if (slotState[j] && slotState[j].type === 'cat') {
+                  addFloat(SPOTS[j].x, SPOTS[j].y, '吓跑啦!', '#ef4444', 0.95);
+                  slotState[j] = null; break;
+                }
+              }
+            }
+            slotState[i] = null;
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floats.length - 1; i >= 0; i--) {
+          const f = floats[i];
+          f.y += f.vy * dt; f.vy *= 0.94; f.life -= dt;
+          if (f.life <= 0) floats.splice(i, 1);
+        }
+        updateHudDOM();
+      }
+
+      function drawVectorCat(coat, x, y, r) {
+        const palettes = {
+          calico: { ear: '#d97706', face: '#fffbeb', cheek: '#fb7185' },
+          blue:   { ear: '#64748b', face: '#cbd5e1', cheek: '#f9a8d4' },
+          orange: { ear: '#ea580c', face: '#fdba74', cheek: '#fb7185' },
+          cow:    { ear: '#1f2937', face: '#f8fafc', cheek: '#f9a8d4' },
+          cream:  { ear: '#b45309', face: '#fef3c7', cheek: '#fda4af' },
+          black:  { ear: '#111827', face: '#1f2937', cheek: '#f472b6' },
+          white:  { ear: '#e2e8f0', face: '#ffffff', cheek: '#fda4af' },
+          gold:   { ear: '#ca8a04', face: '#fde047', cheek: '#fb7185' }
+        };
+        const p = palettes[coat] || palettes.orange;
+        ctx.save(); ctx.translate(x, y);
+        // Ears
+        ctx.fillStyle = p.ear;
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(s * r * 0.62, -r * 0.25); ctx.lineTo(s * r * 0.48, -r * 0.88); ctx.lineTo(s * r * 0.10, -r * 0.60);
+          ctx.closePath(); ctx.fill();
+        }
+        // Head
+        ctx.fillStyle = p.face;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.ear; ctx.lineWidth = 2.5; ctx.stroke();
+
+        if (coat === 'calico') {
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.30, r * 0.28, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#57371f'; ctx.beginPath(); ctx.arc(r * 0.36, -r * 0.25, r * 0.24, 0, Math.PI * 2); ctx.fill();
+        } else if (coat === 'cow') {
+          ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.32, r * 0.30, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(r * 0.32, -r * 0.32, r * 0.26, 0, Math.PI * 2); ctx.fill();
+        } else if (coat === 'black') {
+          // Mini top hat
+          ctx.fillStyle = '#4f46e5'; ctx.fillRect(-r * 0.35, -r * 0.92, r * 0.70, r * 0.26);
+          ctx.fillRect(-r * 0.50, -r * 0.68, r * 1.0, r * 0.10);
+        } else if (coat === 'gold') {
+          // Golden crown
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.moveTo(-r * 0.3, -r * 0.68); ctx.lineTo(-r * 0.22, -r * 0.98); ctx.lineTo(0, -r * 0.82); ctx.lineTo(r * 0.22, -r * 0.98); ctx.lineTo(r * 0.3, -r * 0.68); ctx.closePath(); ctx.fill();
+        }
+
+        // Cheeks
+        ctx.fillStyle = p.cheek; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.ellipse(-r * 0.38, r * 0.16, r * 0.15, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r * 0.38, r * 0.16, r * 0.15, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Eyes
+        ctx.fillStyle = coat === 'black' ? '#fde047' : (coat === 'cream' ? '#0284c7' : '#1f2430');
+        ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.04, r * 0.10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.24, -r * 0.04, r * 0.10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-r * 0.27, -r * 0.08, r * 0.036, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.21, -r * 0.08, r * 0.036, 0, Math.PI * 2); ctx.fill();
+
+        // Nose & mouth
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath(); ctx.moveTo(0, r * 0.12); ctx.lineTo(-r * 0.08, r * 0.04); ctx.lineTo(r * 0.08, r * 0.04); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function render(nowMs) {
+        const tSec = nowMs * 0.001;
+        const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+        let sx = 0, sy = 0;
+        if (screenShake > 0) { sx = (Math.random() - 0.5) * screenShake * 18; sy = (Math.random() - 0.5) * screenShake * 18; }
+        ctx.translate(offX + sx, offY + sy);
+        ctx.scale(scale, scale);
+
+        // Warm Sunlit Cat Yard Background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, VH);
+        if (dark) {
+          bgGrad.addColorStop(0, '#1e293b'); bgGrad.addColorStop(0.35, '#24352f'); bgGrad.addColorStop(1, '#1a2c26');
+        } else {
+          bgGrad.addColorStop(0, '#fef9e7'); bgGrad.addColorStop(0.28, '#e8f4e5'); bgGrad.addColorStop(1, '#cbe3cb');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, VW, VH);
+
+        // Wooden Courtyard Fence at top
+        ctx.fillStyle = dark ? '#3f3024' : '#d6b084';
+        for (let fx = 6; fx < VW; fx += 34) {
+          ctx.beginPath(); ctx.roundRect(fx, 62, 28, 66, [8, 8, 0, 0]); ctx.fill();
+        }
+        ctx.fillStyle = dark ? '#564130' : '#be9260';
+        ctx.fillRect(0, 86, VW, 10);
+        ctx.fillRect(0, 114, VW, 10);
+
+        // Lv.2+ Warm Fairy String Lights!
+        if (level >= 2 || partyTimer > 0) {
+          ctx.strokeStyle = dark ? '#94a3b8' : '#78350f';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(0, 74); ctx.quadraticCurveTo(VW * 0.5, 104, VW, 74); ctx.stroke();
+          const bulbCols = ['#fbbf24', '#f472b6', '#34d399', '#60a5fa'];
+          for (let i = 1; i <= 9; i++) {
+            const u = i / 10;
+            const bx = VW * u;
+            const by = 74 + 4 * u * (1 - u) * 30;
+            const glow = 0.65 + 0.35 * Math.sin(tSec * 5 + i);
+            ctx.fillStyle = bulbCols[i % bulbCols.length];
+            ctx.globalAlpha = glow;
+            ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // XP Progress Bar
+        const curXp = LEVEL_XP[level - 1] || 0, nxtXp = LEVEL_XP[level] || (curXp + 1000);
+        const pct = level >= LEVEL_XP.length ? 1 : Math.max(0, Math.min(1, (xp - curXp) / (nxtXp - curXp)));
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(120,80,40,0.16)';
+        ctx.beginPath(); ctx.roundRect(18, 44, VW - 36, 7, 4); ctx.fill();
+        ctx.fillStyle = partyTimer > 0 ? '#ec4899' : '#f59e0b';
+        ctx.beginPath(); ctx.roundRect(18, 44, Math.max(8, (VW - 36) * pct), 7, 4); ctx.fill();
+
+        // Active Buff Strip
+        if (partyTimer > 0 || doubleTimer > 0) {
+          ctx.fillStyle = partyTimer > 0 ? '#ea580c' : '#d97706';
+          ctx.beginPath(); ctx.roundRect(70, 96, VW - 140, 24, 12); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(partyTimer > 0 ? `🍊 橘座罐头派对 ${partyTimer.toFixed(1)}s (×2)` : `🍮 布丁双倍祝福 ${doubleTimer.toFixed(1)}s (×2)`, VW * 0.5, 112);
+        }
+
+        // Draw 6 Cozy Yard Spots + Active Cats/Pests
+        for (let i = 0; i < 6; i++) {
+          const sp = SPOTS[i];
+          const s = slotState[i];
+
+          // Spot cushion / mat base
+          ctx.fillStyle = dark ? 'rgba(30,41,59,0.75)' : 'rgba(255,255,255,0.78)';
+          ctx.strokeStyle = sp.accent;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(sp.x - 84, sp.y - 54, 168, 116, 22); ctx.fill(); ctx.stroke();
+
+          // Decorative rug / prop cushion
+          ctx.fillStyle = sp.fill;
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 18, 62, 24, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Spot label
+          ctx.fillStyle = dark ? '#cbd5e1' : '#475569';
+          ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`${sp.icon} ${sp.name}`, sp.x, sp.y + 52);
+
+          if (!s) continue;
+
+          ctx.save();
+          ctx.translate(sp.x, sp.y - 4);
+          const bob = Math.sin(tSec * 6 + i) * 3;
+          ctx.translate(0, bob);
+          ctx.scale(s.pop, s.pop);
+
+          if (s.type === 'cat') {
+            const cat = s.cat;
+            const r = 36;
+            if (cat.photo) {
+              // Real photo of Shang or Xia!
+              const im = cat.photo === 'shang' ? imgShang : imgXia;
+              ctx.save();
+              ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+              if (im && im.complete) ctx.drawImage(im, -r, -r, r * 2, r * 2);
+              ctx.restore();
+              ctx.strokeStyle = cat.color; ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+              if (level >= 4) {
+                ctx.font = '16px system-ui, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(cat.photo === 'shang' ? '👑' : '🎀', 0, -r - 4);
+              }
+            } else {
+              drawVectorCat(cat.coat, 0, 0, r);
+            }
+
+            // Cat Name Pill
+            ctx.fillStyle = cat.color;
+            ctx.beginPath(); ctx.roundRect(-34, 22, 68, 19, 9); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(cat.name, 0, 35);
+
+            // Bouncing Wish Bubble on top-right!
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = cat.color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(14, -46, 56, 26, 13); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1f2430'; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`${s.wish.icon}${s.wish.label}`, 42, -29);
+
+            // Patience mini bar
+            const lp = Math.max(0, Math.min(1, s.life / s.maxLife));
+            ctx.fillStyle = 'rgba(0,0,0,0.12)';
+            ctx.beginPath(); ctx.roundRect(-30, -44, 40, 5, 3); ctx.fill();
+            ctx.fillStyle = lp < 0.3 ? '#ef4444' : '#10b981';
+            ctx.beginPath(); ctx.roundRect(-30, -44, 40 * lp, 5, 3); ctx.fill();
+          } else if (s.type === 'pest') {
+            // Troublemaker cucumber or Roomba!
+            ctx.fillStyle = '#fee2e2'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.font = '34px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(s.kind === 'cucumber' ? '🥒' : '🤖', 0, 12);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.roundRect(-42, -46, 84, 22, 11); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = '800 11px system-ui, sans-serif';
+            ctx.fillText(`点我赶走(${s.hp})`, 0, -31);
+          }
+          ctx.restore();
+        }
+
+        // Particles & Floating Texts
+        for (const p of particles) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        for (const f of floats) {
+          ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+          ctx.font = `900 ${Math.round(14 * f.scale)}px system-ui, sans-serif`; ctx.textAlign = 'center';
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); ctx.restore();
+        }
+
+        if (toast) {
+          const a = Math.min(1, toast.timer * 2.5, (toast.maxTimer - toast.timer) * 6);
+          ctx.save(); ctx.globalAlpha = Math.max(0, a);
+          ctx.fillStyle = toast.color; ctx.beginPath(); ctx.roundRect(22, 126, VW - 44, 30, 15); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(toast.text, VW * 0.5, 145); ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 7. DOM BINDINGS, SHARE-TO-REVIVE & POSTER EXPORT
+      // ============================================================
+      const elLv = document.getElementById('hud-lv');
+      const elScore = document.getElementById('hud-score');
+      const elCoins = document.getElementById('hud-coins');
+      const elTimer = document.getElementById('hud-timer');
+      const elStageHud = document.getElementById('stage-hud');
+      const elRankPill = document.getElementById('live-rank-pill');
+      const elDexPill = document.getElementById('dex-pill');
+      const elThumbBar = document.getElementById('thumb-bar');
+      const elBtnFeed = document.getElementById('btn-feed');
+      const elFeedSub = document.getElementById('feed-sub');
+      const elBtnToy = document.getElementById('btn-toy');
+      const elToySub = document.getElementById('toy-sub');
+      const elSoundBtn = document.getElementById('btn-sound');
+      const elMenuBtn = document.getElementById('btn-menu');
+      const elOverlay = document.getElementById('overlay');
+      const elTitle = document.getElementById('overlay-title');
+      const elSub = document.getElementById('overlay-sub');
+      const elSummary = document.getElementById('go-summary');
+      const elBtnStart = document.getElementById('btn-start');
+      const elBtnPoster = document.getElementById('btn-poster');
+      const elBtnRevive = document.getElementById('btn-revive');
+      const elReviveNote = document.getElementById('revive-note');
+      const elBestLine = document.getElementById('best-line');
+
+      function updateSoundBtn() { elSoundBtn.textContent = ['🔇 已静音', '🔔 仅音效', '🔊 配乐+音效'][soundMode]; }
+      updateSoundBtn();
+
+      function updateHudDOM() {
+        elLv.textContent = `Lv.${level}`;
+        elScore.textContent = String(score);
+        elCoins.textContent = String(totalCoins);
+        elTimer.textContent = `${Math.ceil(timeLeft)}s`;
+        elTimer.classList.toggle('urgent', timeLeft <= 10 && state === 'playing');
+        elDexPill.textContent = `📖 ${unlockedDex.size}/10`;
+
+        const { rank, nextTarget } = getRankInfo(score);
+        elRankPill.textContent = nextTarget
+          ? `🏆 第 ${rank} 名 · 差 ${nextTarget.score - score} 人气超 ${nextTarget.name}`
+          : `👑 全服第 1 名！五星传奇猫咪后院！`;
+
+        elBtnFeed.classList.toggle('cooling', feedCd > 0);
+        elFeedSub.textContent = feedCd > 0 ? `冷却 ${feedCd.toFixed(1)}s` : '立刻招来新猫';
+        elBtnToy.classList.toggle('cooling', toyCd > 0);
+        elToySub.textContent = toyCd > 0 ? `冷却 ${toyCd.toFixed(1)}s` : '全场爆心连击!';
+        elBestLine.textContent = `最高人气：${bestScore} · 累计小鱼干：${totalCoins} 🐟 · 图鉴 ${unlockedDex.size}/10`;
+      }
+
+      function renderDex() {
+        const el = document.getElementById('tab-dex');
+        el.innerHTML = '';
+        for (const c of CAT_CATALOG) {
+          const ok = unlockedDex.has(c.id);
+          const d = document.createElement('div');
+          d.className = 'dex-item' + (ok ? '' : ' locked');
+          d.innerHTML = `<span class="dex-em">${c.em}</span><div><div style="font-weight:800">${ok ? c.name : '???'}</div><div style="font-size:10px;color:var(--muted)">${ok ? c.role : '撒小鱼干吸引来访'}</div></div>`;
+          el.appendChild(d);
+        }
+      }
+
+      function renderShop() {
+        const el = document.getElementById('tab-shop');
+        el.innerHTML = '';
+        for (const it of SHOP_ITEMS) {
+          const lv = shopState[it.id] || 0, max = lv >= it.max, cost = shopCost(it);
+          const r = document.createElement('div'); r.className = 'shop-row';
+          r.innerHTML = `<div><div class="shop-name">${it.icon} ${it.name} <span style="color:var(--primary)">Lv.${lv}/${it.max}</span></div><div class="shop-desc">${it.desc(lv)}</div></div>
+            <button type="button" class="buy-btn" ${max || totalCoins < cost ? 'disabled' : ''}>${max ? '满级' : cost + ' 🐟'}</button>`;
+          r.querySelector('button').addEventListener('click', () => {
+            ensureAudio(); if (max || totalCoins < cost) return;
+            totalCoins -= cost; shopState[it.id] = lv + 1;
+            STORE.set(KEY_COINS, totalCoins); STORE.setJSON(KEY_SHOP, shopState);
+            sfxLevelUp(); updateHudDOM(); renderShop();
+          });
+          el.appendChild(r);
+        }
+      }
+
+      function renderRank() {
+        const el = document.getElementById('tab-rank');
+        const sc = state === 'gameover' ? score : Math.max(score, bestScore);
+        const rows = NPC_BOARD.map(r => ({ name: r.name, score: r.score, me: false }));
+        rows.push({ name: '🏡 你的小商小夏后院', score: sc, me: true });
+        rows.sort((a, b) => b.score - a.score);
+        el.innerHTML = '';
+        rows.forEach((r, i) => {
+          const d = document.createElement('div');
+          d.className = 'rank-row' + (r.me ? ' me' : '');
+          const m = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+          d.innerHTML = `<span>${m} ${r.name}</span><span style="font-family:ui-monospace,monospace;font-weight:800">${r.score}</span>`;
+          el.appendChild(d);
+        });
+      }
+
+      document.querySelectorAll('.ptab').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          const t = b.getAttribute('data-tab');
+          ['play', 'dex', 'shop', 'rank'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
+          if (t === 'dex') renderDex();
+          if (t === 'shop') renderShop();
+          if (t === 'rank') renderRank();
+        });
+      });
+
+      function copyFallback(text) {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true).catch(() => false); } catch (_) {}
+        try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); return Promise.resolve(true); } catch (_) { return Promise.resolve(false); }
+      }
+
+      function doShareExtend() {
+        if (reviveUsed) return;
+        const shareUrl = (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) ? window.location.href : 'robipaw.com';
+        const text = `我在 RobiPaw《小商小夏 · 喵喵小后院》拿下 ${score} 人气（图鉴 ${unlockedDex.size}/10）！快来帮我免费加时 25 秒冲榜 🐾`;
+        const applyExtend = () => {
+          reviveUsed = true;
+          timeLeft = 25;
+          partyTimer = Math.max(partyTimer, 6.5);
+          slotState = slotState.map(s => (s && s.type === 'pest') ? null : s);
+          spawnRandomCat(CAT_CATALOG[0]);
+          spawnRandomCat(CAT_CATALOG[1]);
+          spawnRandomCat(CAT_CATALOG[4]);
+          state = 'playing';
+          elOverlay.classList.add('hidden');
+          elStageHud.classList.remove('hidden');
+          elThumbBar.classList.remove('hidden');
+          elBtnRevive.classList.add('hidden');
+          elReviveNote.classList.add('hidden');
+          sfxLevelUp(); syncBgm(); updateHudDOM();
+          showToast('💖 分享加时成功！+25 秒 & 橘座罐头派对开启！', '#10b981');
+        };
+        if (navigator.share) {
+          const payload = { title: 'RobiPaw · 小商小夏喵喵小后院', text };
+          if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) payload.url = shareUrl;
+          navigator.share(payload).then(applyExtend).catch(err => {
+            if (err && err.name === 'AbortError') { elReviveNote.classList.remove('hidden'); elReviveNote.textContent = '发给好友后即可立即加时 25 秒哦~'; }
+            else copyFallback(`${text} ${shareUrl}`).then(() => { elReviveNote.classList.remove('hidden'); elReviveNote.textContent = '✅ 战绩文案已复制！正在加时 25 秒...'; setTimeout(applyExtend, 420); });
+          });
+        } else {
+          copyFallback(`${text} ${shareUrl}`).then(() => { elReviveNote.classList.remove('hidden'); elReviveNote.textContent = '✅ 挑战链接已复制！正在开启 25 秒罐头加时...'; setTimeout(applyExtend, 420); });
+        }
+      }
+
+      function startGame() {
+        ensureAudio();
+        resetRun();
+        state = 'playing';
+        elOverlay.classList.add('hidden');
+        elStageHud.classList.remove('hidden');
+        elThumbBar.classList.remove('hidden');
+        elMenuBtn.classList.remove('hidden');
+        syncBgm();
+      }
+
+      function endGame() {
+        state = 'gameover';
+        sfxEnd(); syncBgm();
+        const { rank } = getRankInfo(score);
+        elTitle.textContent = rank <= 3 ? `🏆 太火啦！人气第 ${rank} 名！` : '🌙 本场营业圆满结束！';
+        elSub.textContent = `最高连击 ${maxCombo} 连 · 达成 Lv.${level} · 收集图鉴 ${unlockedDex.size}/10 只`;
+        document.getElementById('sum-score').textContent = String(score);
+        document.getElementById('sum-dex').textContent = `${unlockedDex.size}/10`;
+        document.getElementById('sum-coins').textContent = `+${runCoins} 🐟`;
+        elSummary.classList.remove('hidden');
+        elBtnStart.textContent = '🏡 再开一场营业';
+        elBtnPoster.classList.remove('hidden');
+        elBtnRevive.classList.toggle('hidden', reviveUsed);
+        elReviveNote.classList.add('hidden'); elReviveNote.textContent = '';
+        elStageHud.classList.add('hidden');
+        elThumbBar.classList.add('hidden');
+        elOverlay.classList.remove('hidden');
+        renderDex(); renderShop(); renderRank(); updateHudDOM();
+      }
+
+      function exportPoster() {
+        const pc = document.createElement('canvas'); pc.width = 720; pc.height = 900;
+        const g = pc.getContext('2d');
+        const bg = g.createLinearGradient(0, 0, 0, 900);
+        bg.addColorStop(0, '#1e3a2f'); bg.addColorStop(0.55, '#3b5c4d'); bg.addColorStop(1, '#6f9282');
+        g.fillStyle = bg; g.fillRect(0, 0, 720, 900);
+
+        g.fillStyle = '#fef3c7'; g.beginPath(); g.roundRect(175, 56, 370, 46, 23); g.fill();
+        g.fillStyle = '#92400e'; g.font = '800 23px system-ui, sans-serif'; g.textAlign = 'center';
+        g.fillText('小商小夏 · 喵喵小后院', 360, 87);
+
+        const drawAv = (im, cx, cy, rad, col) => {
+          g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.clip();
+          if (im && im.complete) g.drawImage(im, cx - rad, cy - rad, rad * 2, rad * 2);
+          g.restore(); g.strokeStyle = col; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+        };
+        drawAv(imgShang, 275, 218, 76, '#f59e0b');
+        drawAv(imgXia, 445, 218, 76, '#10b981');
+
+        const { rank } = getRankInfo(score);
+        g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.roundRect(64, 336, 592, 410, 32); g.fill();
+        g.fillStyle = '#64748b'; g.font = '700 24px system-ui, sans-serif'; g.fillText('本场后院人气值', 360, 392);
+        g.fillStyle = '#ea580c'; g.font = '900 92px ui-monospace, system-ui, sans-serif'; g.fillText(String(score), 360, 492);
+        g.fillStyle = '#1f2430'; g.font = '800 30px system-ui, sans-serif'; g.fillText(`🏆 全服第 ${rank} 名 · 达成 Lv.${level}`, 360, 560);
+        g.fillStyle = '#475569'; g.font = '700 25px system-ui, sans-serif'; g.fillText(`猫咪图鉴：${unlockedDex.size} / 10 只   |   最高连击：${maxCombo} 连`, 360, 622);
+        g.fillStyle = '#0f766e'; g.font = '700 23px system-ui, sans-serif'; g.fillText(`本局收获 +${runCoins} 🐟   ·   历史最高 ${bestScore}`, 360, 682);
+
+        g.fillStyle = 'rgba(255,255,255,0.92)'; g.font = '700 22px system-ui, sans-serif'; g.fillText(POSTER_WATERMARK, 360, 825);
+        g.fillStyle = 'rgba(255,255,255,0.68)'; g.font = '600 18px system-ui, sans-serif'; g.fillText('你能集齐全部 10 只后院猫咪图鉴吗？', 360, 862);
+
+        const a = document.createElement('a'); a.download = `robipaw_cat_yard_${score}.png`; a.href = pc.toDataURL('image/png'); a.click();
+      }
+
+      // Event listeners
+      elBtnStart.addEventListener('click', () => {
+        if (state === 'paused') {
+          state = 'playing'; elOverlay.classList.add('hidden'); elStageHud.classList.remove('hidden'); elThumbBar.classList.remove('hidden'); syncBgm();
+        } else startGame();
+      });
+      elBtnPoster.addEventListener('click', exportPoster);
+      elBtnRevive.addEventListener('click', () => { ensureAudio(); doShareExtend(); });
+      elBtnFeed.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); triggerFeedSkill(); });
+      elBtnToy.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); triggerToySkill(); });
+      elSoundBtn.addEventListener('click', () => {
+        ensureAudio(); soundMode = (soundMode + 1) % 3; STORE.set(KEY_SOUND, soundMode); updateSoundBtn(); syncBgm();
+        if (soundMode > 0) playTone(660, 0.08, 'sine', 0.16);
+      });
+      elMenuBtn.addEventListener('click', () => {
+        if (state !== 'playing') return;
+        state = 'paused'; syncBgm();
+        elTitle.textContent = '⏸ 后院暂歇中'; elSub.textContent = '逛逛猫咪图鉴或小鱼干商店，随时继续营业！';
+        elSummary.classList.add('hidden'); elBtnStart.textContent = '▶ 继续营业';
+        elBtnPoster.classList.add('hidden'); elBtnRevive.classList.add('hidden');
+        elOverlay.classList.remove('hidden'); elThumbBar.classList.add('hidden');
+        renderDex(); renderShop(); renderRank();
+      });
+
+      canvas.addEventListener('pointerdown', e => {
+        ensureAudio();
+        if (state !== 'playing') return;
+        const pt = clientToVirtual(e.clientX, e.clientY);
+        handleTapAt(pt.x, pt.y);
+      });
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.032, Math.max(0.001, (now - last) * 0.001));
+        last = now;
+        update(dt);
+        render(now);
+        requestAnimationFrame(loop);
+      }
+
+      renderDex(); renderShop(); renderRank(); updateHudDOM();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
