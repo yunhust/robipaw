@@ -761,7 +761,7 @@
               <span class="host-role" data-i18n="xiaRole">灵巧奶牛 · 妹妹</span>
             </button>
           </div>
-          <div id="host-bubble" class="host-bubble" data-i18n="hostPrompt">👆 点点小商或小夏头像，听听他们打招呼！</div>
+          <div id="host-bubble" class="host-bubble" data-i18n="hostPrompt">🔊 点点小商头像，听小商的【真猫原声】喵叫！</div>
           <div class="stats-strip">
             <div class="stat-box">
               <div id="stat-total-coins" class="stat-val">0</div>
@@ -989,7 +989,7 @@
           shangRole: '黄围巾 · 馆长哥哥',
           xiaName: '小夏',
           xiaRole: '灵巧奶牛 · 妹妹',
-          hostPrompt: '👆 点点小商或小夏头像，听听他们打招呼！',
+          hostPrompt: '🔊 点点小商头像，听小商的【真猫原声】喵叫！',
           statCoins: '全站小鱼干 🐟',
           statScore: '最高分总和 🏆',
           statGames: '可玩小游戏 🎮',
@@ -1058,7 +1058,7 @@
           shangRole: 'Yellow Scarf · Big Bro',
           xiaName: 'Xia',
           xiaRole: 'Nimble Tuxedo · Lil Sis',
-          hostPrompt: '👆 Tap Shang or Xia to hear them say hi!',
+          hostPrompt: '🔊 Tap Shang to hear his REAL cat meow!',
           statCoins: 'Total Fish Coins 🐟',
           statScore: 'Combined Best 🏆',
           statGames: 'Playable Games 🎮',
@@ -1215,9 +1215,15 @@
         });
       });
 
-      // Cute Web Audio Meow Easter Egg when petting Shang or Xia!
+      // Real Xiao Shang Voice MP3 Easter Egg when petting Shang (and brighter pitch for Xia)!
+      const realMeows = [new Audio('/assets/shang-meow-1.mp3'), new Audio('/assets/shang-meow-2.mp3')];
+      let realMeowIdx = 0;
       let actx = null;
       function playMeow(isShang) {
+        if (isShang) {
+          const a = realMeows[realMeowIdx++ % realMeows.length];
+          try { a.pause(); a.currentTime = 0; a.volume = 0.92; a.play().catch(() => {}); return; } catch (_) {}
+        }
         const C = window.AudioContext || window.webkitAudioContext;
         if (!C) return;
         if (!actx) actx = new C();
