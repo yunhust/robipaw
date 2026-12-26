@@ -8,11 +8,11 @@ function meow(){if(catSound)try{new Audio(XIA).play()}catch(e){}}
 const COLS=7,ROWS=9,CELL=46,OX=34,OY=175;
 // v2 爽玩版：起点更近、关卡更短、点哪走哪、自动换猫、失败不惩罚
 const LEVELS=[
-{name:'第1关 点鱼干！',tip:'点发光处，兄妹自动配合👇',walls:[[3,0],[3,1],[3,2],[3,3],[3,5],[3,6],[3,7],[3,8]],door:[3,4],plate:[2,6],shang:[2,5],xia:[2,4],fish:[5,4]},
-{name:'第2关 引开扫地机',tip:'点发光处，哥哥引开它',walls:[[0,4],[1,4],[2,4],[4,4],[5,4],[6,4]],door:[3,4],bait:[1,7],robot:{y:3,x:3,dir:1},shang:[3,6],xia:[3,5],fish:[3,1]},
-{name:'第3关 风扇翻车',tip:'点发光处，哥哥挡风妹妹冲',walls:[],fan:4,box:[2,4],shang:[5,6],xia:[3,6],fish:[3,1]},
-{name:'第4关 妹妹先机关',tip:'点发光处，一步步来不着急',walls:[[3,0],[3,1],[3,2],[3,3],[3,5],[3,6],[3,7],[3,8]],door:[3,4],lever:[1,2],plate:[2,6],shang:[2,5],xia:[1,4],fish:[5,4]},
-{name:'第5关 终极大罐头',tip:'点发光处，罐头在等你们🥫',walls:[[3,0],[3,1],[3,2],[3,3],[3,5],[3,6],[3,7],[3,8]],door:[3,4],lever:[1,2],plate:[2,6],fan:2,box:[5,2],shang:[2,5],xia:[1,4],fish:[5,1]},
+{name:'第1关 点鱼干！',tip:'👆 点屏幕，哥哥先压开关！',walls:[[3,0],[3,1],[3,2],[3,3],[3,5],[3,6],[3,7],[3,8]],door:[3,4],plate:[2,6],shang:[2,5],xia:[2,4],fish:[5,4]},
+{name:'第2关 引开扫地机',tip:'👆 点屏幕，哥哥引开扫地机！',walls:[[0,4],[1,4],[2,4],[4,4],[5,4],[6,4]],door:[3,4],bait:[1,7],robot:{y:3,x:3,dir:1},shang:[3,6],xia:[3,5],fish:[3,1]},
+{name:'第3关 风扇翻车',tip:'👆 点屏幕，哥哥挡风妹妹冲！',walls:[],fan:4,box:[2,4],shang:[5,6],xia:[3,6],fish:[3,1]},
+{name:'第4关 妹妹先机关',tip:'👆 一直点屏幕就行！',walls:[[3,0],[3,1],[3,2],[3,3],[3,5],[3,6],[3,7],[3,8]],door:[3,4],lever:[1,2],plate:[2,6],shang:[2,5],xia:[1,4],fish:[5,4]},
+{name:'第5关 终极大罐头',tip:'👆 点屏幕，冲向大罐头🥫',walls:[[3,0],[3,1],[3,2],[3,3],[3,5],[3,6],[3,7],[3,8]],door:[3,4],lever:[1,2],plate:[2,6],fan:2,box:[5,2],shang:[2,5],xia:[1,4],fish:[5,1]},
 ];
 let screen='start',lv=0,steps=0,coins=+localStorage.getItem('dc-coins')||30,hints=3,msg='',active='xia',st=null,queue=[],timer=null,parts=[],floats=[],shake=0,rank=[['奶牛大王',5],['鱼干猎手',4],['你',0],['纸箱侠',2]];
 function load(i){lv=i;steps=0;active='xia';queue=[];parts=[];floats=[];let L=LEVELS[i];st={shang:[...L.shang],xia:[...L.xia],leverOn:!L.lever,robot:L.robot?{...L.robot}:null};msg=L.tip}
@@ -44,9 +44,9 @@ function stepTo(who,nx,ny){let p=st[who];p[0]=nx;p[1]=ny;steps++;sfx();let L=LEV
  if(who=='xia'&&nx==L.fish[0]&&ny==L.fish[1]){coins+=20;localStorage.setItem('dc-coins',coins);meow();burst(nx,ny,30,'🐟');burst(nx,ny,20,'⭐');floatText('+20🐟',nx,ny);queue=[];setTimeout(()=>{screen=lv>=4?'win':'clear'},650)}}
 function goTo(who,tx,ty){if(queue.length)return;active=who;let path=bfs(who,tx,ty);
  if(!path||!path.length){ // 走不到就自动去做前置目标，绝不卡死
-   let o=objective();if(o.who!=who||o.to[0]!=tx||o.to[1]!=ty){msg='先'+o.label;goTo(o.who,o.to[0],o.to[1])}else msg='就在这啦，点发光处👇';return}
+   let o=objective();if(o.who!=who||o.to[0]!=tx||o.to[1]!=ty){msg='先'+o.label;goTo(o.who,o.to[0],o.to[1])}else msg='👆 再点一下屏幕';return}
  queue=path.map(p=>({who,x:p[0],y:p[1]}));runQueue()}
-function runQueue(){if(timer||!queue.length)return;timer=setInterval(()=>{let s=queue.shift();if(!s){clearInterval(timer);timer=null;return}stepTo(s.who,s.x,s.y);if(!queue.length){clearInterval(timer);timer=null;let o=objective();if(screen=='play')msg='下一步：'+o.label+' 点发光处👇'}},110)}
+function runQueue(){if(timer||!queue.length)return;timer=setInterval(()=>{let s=queue.shift();if(!s){clearInterval(timer);timer=null;return}stepTo(s.who,s.x,s.y);if(!queue.length){clearInterval(timer);timer=null;let o=objective();if(screen=='play')msg='👆 再点一下：'+o.label}},110)}
 function doObjective(){let o=objective();msg=o.label+'…';goTo(o.who,o.to[0],o.to[1])}
 function cat(px,py,big,scarf){let cx=OX+px*CELL+CELL/2,cy=OY+py*CELL+CELL/2,r=big?20:16;
  x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle='#333';x.lineWidth=2;x.stroke();
@@ -59,12 +59,12 @@ function cat(px,py,big,scarf){let cx=OX+px*CELL+CELL/2,cy=OY+py*CELL+CELL/2,r=bi
  else{x.fillStyle='#e91e63';for(let i=0;i<5;i++){let a=i/5*6.28;x.beginPath();x.arc(cx+r*.75+Math.cos(a)*5,cy-r*.85+Math.sin(a)*5,4.5,0,7);x.fill()}}}
 function btn(bx,by,bw,bh,t,c){x.fillStyle=c||'#ff8a5c';x.beginPath();x.roundRect(bx,by,bw,bh,16);x.fill();x.fillStyle='#fff';x.font='bold 19px sans-serif';x.textAlign='center';x.fillText(t,bx+bw/2,by+bh/2+7)}
 function draw(){x.fillStyle='#fdf6ec';x.fillRect(0,0,390,844);x.textAlign='center';let t=Date.now()/1000;
- if(screen=='start'){cat(2,1,true,true);cat(4,1,false,false);x.font='34px sans-serif';x.fillText('🐟',195+Math.sin(t*3)*14,205+Math.cos(t*4)*8);x.fillStyle='#333';x.font='bold 40px sans-serif';x.fillText('双猫大劫案',195,330);x.font='bold 22px sans-serif';x.fillStyle='#e91e63';x.fillText('点一下，3秒偷到鱼干！',195,370);x.fillStyle='#333';x.font='19px sans-serif';x.fillText('哥哥扛局，妹妹偷鱼！',195,404);btn(75,445,240,72,'▶ 开始偷鱼');btn(45,545,140,48,'🏆 排名','#7c6bd9');btn(205,545,140,48,'🛒 商店','#3aa655');x.fillStyle='#888';x.font='15px sans-serif';x.fillText('点发光处自动走 · 不用动脑',195,650);return}
+ if(screen=='start'){cat(2,1,true,true);cat(4,1,false,false);x.font='34px sans-serif';x.fillText('🐟',195+Math.sin(t*3)*14,205+Math.cos(t*4)*8);x.fillStyle='#333';x.font='bold 40px sans-serif';x.fillText('双猫大劫案',195,330);x.font='bold 24px sans-serif';x.fillStyle='#e91e63';x.fillText('👆 只点屏幕，就能偷鱼！',195,370);x.fillStyle='#333';x.font='19px sans-serif';x.fillText('哥哥扛局，妹妹偷鱼！',195,404);btn(55,445,280,84,'▶ 点我开始');btn(45,560,140,48,'🏆 排名','#7c6bd9');btn(205,560,140,48,'🛒 商店','#3aa655');x.fillStyle='#888';x.font='16px sans-serif';x.fillText('不用学规则 · 一直点就行',195,665);return}
  if(screen=='rank'){x.fillStyle='#333';x.font='bold 32px sans-serif';x.fillText('🏆 排名',195,140);rank[2][1]=lv;rank.slice().sort((a,b)=>b[1]-a[1]).forEach((r,i)=>{x.font='22px sans-serif';x.fillText((i+1)+'. '+r[0]+'  过'+r[1]+'关',195,220+i*55)});btn(95,520,200,56,'返回');return}
  if(screen=='shop'){x.fillStyle='#333';x.font='bold 32px sans-serif';x.fillText('🛒 商店',195,140);x.font='22px sans-serif';x.fillText('🐟 鱼干币：'+coins,195,210);btn(70,260,250,56,'提示卡 x1（20🐟）');btn(95,520,200,56,'返回','#999');return}
  if(screen=='clear'||screen=='win'){cat(2,2,true,true);cat(4,2,false,false);x.font='30px sans-serif';for(let i=0;i<8;i++)x.fillText(['⭐','🐟','🎉'][i%3],40+i*44,300+Math.sin(t*4+i)*12);x.fillStyle='#333';x.font='bold 36px sans-serif';x.fillText(screen=='win'?'🎉 罐头到手！':'🎉 过关啦！',195,400);x.font='bold 22px sans-serif';x.fillStyle='#e91e63';x.fillText('⭐⭐⭐ +20🐟',195,442);x.fillStyle='#666';x.font='17px sans-serif';x.fillText('步数 '+steps,195,472);if(screen=='clear')btn(75,500,240,68,'下一关 ▶');else{btn(60,500,270,64,'📤 分享战绩');btn(95,590,200,56,'再来一遍','#7c6bd9')}return}
  let L=LEVELS[lv];x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake--}
- x.fillStyle='#333';x.font='bold 25px sans-serif';x.fillText(L.name,195,55);x.font='bold 17px sans-serif';x.fillStyle='#e91e63';x.fillText(msg,195,90);x.fillStyle='#666';x.font='15px sans-serif';x.fillText('🐟'+coins+'  点哪走哪 · 失败不重开',195,118);
+ x.fillStyle='#333';x.font='bold 25px sans-serif';x.fillText(L.name,195,55);x.font='bold 17px sans-serif';x.fillStyle='#e91e63';x.fillText(msg,195,90);x.fillStyle='#666';x.font='15px sans-serif';x.fillText('🐟'+coins+'  👆 点屏幕任意处',195,118);
  for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){x.fillStyle=(i+j)%2?'#fff3df':'#ffe9c9';x.fillRect(OX+i*CELL,OY+j*CELL,CELL-2,CELL-2)}
  x.font='24px sans-serif';
  L.walls.forEach(w=>{x.fillStyle='#b08968';x.fillRect(OX+w[0]*CELL,OY+w[1]*CELL,CELL-2,CELL-2)});
@@ -85,28 +85,18 @@ function draw(){x.fillStyle='#fdf6ec';x.fillRect(0,0,390,844);x.textAlign='cente
  parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.life-=.025;x.font='18px sans-serif';x.globalAlpha=Math.max(0,p.life);x.fillText(p.e,p.x,p.y);x.globalAlpha=1});
  floats=floats.filter(f=>f.life>0);floats.forEach(f=>{f.y-=1.2;f.life-=.02;x.font='bold 20px sans-serif';x.fillStyle='#e91e63';x.globalAlpha=Math.max(0,f.life);x.fillText(f.t,f.x,f.y);x.globalAlpha=1});
  x.restore();
- btn(35,632,320,66,'👉 点我自动配合','#ff4081');
- btn(20,712,110,50,'⇄ 换猫','#7c6bd9');btn(145,712,100,50,'↺ 重开','#999');btn(260,712,110,50,'🏠 大厅','#3aa655');
- x.fillStyle='#999';x.font='13px sans-serif';x.textAlign='left';x.fillText('🐱猫叫:'+(catSound?'开':'关'),12,800);x.textAlign='center';x.fillText('也可以直接点格子，猫自己走过去',195,800)}
+ let pulse=1+Math.sin(t*6)*0.04;x.save();x.translate(195,672);x.scale(pulse,pulse);btn(-160,-38,320,76,queue.length?'🐾 兄妹配合中…':'👆 点屏幕任意处','#ff4081');x.restore();
+ x.fillStyle='#999';x.font='14px sans-serif';x.textAlign='left';x.fillText('🐱猫叫:'+(catSound?'开':'关'),12,800);x.textAlign='right';x.fillText('🏠',378,800);x.textAlign='center'}
 function loop(){draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function hit(px,py,bx,by,bw,bh){return px>=bx&&px<=bx+bw&&py>=by&&py<=by+bh}
 cv.addEventListener('pointerdown',e=>{let r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*390/r.width,py=(e.clientY-r.top)*844/r.height;sfx();
- if(screen=='start'){if(hit(px,py,75,445,240,72)){load(0);screen='play'}else if(hit(px,py,45,545,140,48))screen='rank';else if(hit(px,py,205,545,140,48))screen='shop';return}
+ if(screen=='start'){if(hit(px,py,45,560,140,48))screen='rank';else if(hit(px,py,205,560,140,48))screen='shop';else{load(0);screen='play'}return}
  if(screen=='rank'||screen=='shop'){if(screen=='shop'&&hit(px,py,70,260,250,56)){if(coins>=20){coins-=20;hints++;localStorage.setItem('dc-coins',coins)}}else if(hit(px,py,95,520,200,56))screen='start';return}
- if(screen=='clear'){if(hit(px,py,75,500,240,68)){load(lv+1);screen='play'}return}
+ if(screen=='clear'){load(lv+1);screen='play';return}
  if(screen=='win'){if(hit(px,py,60,500,270,64)){if(navigator.share)navigator.share({title:'双猫大劫案',text:'我帮兄妹俩偷到终极大鱼干罐头啦！你能过几关？'}).catch(()=>{});hints++}else if(hit(px,py,95,590,200,56)){load(0);screen='play'}return}
- if(py>780&&px<110){catSound=!catSound;localStorage.setItem('dc-cat',catSound?'1':'0');if(catSound)meow();return}
- if(hit(px,py,35,632,320,66)){doObjective();return}
- if(hit(px,py,20,712,110,50)){active=active=='xia'?'shang':'xia';msg='现在控制'+(active=='xia'?'妹妹🌸':'哥哥👑');return}
- if(hit(px,py,145,712,100,50)){load(lv);return}
- if(hit(px,py,260,712,110,50)){screen='start';return}
- let gx=Math.floor((px-OX)/CELL),gy=Math.floor((py-OY)/CELL);
- if(gx<0||gy<0||gx>=COLS||gy>=ROWS)return;
- if(gx==st.shang[0]&&gy==st.shang[1]){active='shang';msg='控制哥哥👑 点格子走';return}
- if(gx==st.xia[0]&&gy==st.xia[1]){active='xia';msg='控制妹妹🌸 点格子走';return}
- let o=objective();
- if(gx==o.to[0]&&gy==o.to[1]){doObjective();return}
- goTo(active,gx,gy)});
+ if(py>775&&px<110){catSound=!catSound;localStorage.setItem('dc-cat',catSound?'1':'0');if(catSound)meow();return}
+ if(py>775&&px>330){screen='start';return}
+ doObjective()});
 addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){if(screen=='start'){load(0);screen='play'}else if(screen=='play')doObjective()}});
 load(0);
 </script></body></html>
