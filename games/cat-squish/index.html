@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>小商小夏 · 捏捏小猫解压版</title>
-  <link rel="icon" href="/favicon.svg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbcfe8' stroke='%23ec4899' stroke-width='4'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle'%3E🐾%3C/text%3E%3C/svg%3E" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -354,7 +354,8 @@
         bestRankNotified = NPC_BOARD.length + 1;
         reviveUsed = false;
         activeNpc = null;
-        npcSpawnCd = 4.2;
+        npcQueue = ['yuan', 'jiang', 'tuan', 'ju'];
+        npcSpawnCd = 3.2;
         particles = []; floats = []; ripples = [];
         jelly.sx = 1; jelly.sy = 1; jelly.vSx = 0; jelly.vSy = 0;
         jelly.ox = 0; jelly.oy = 0; jelly.vOx = 0; jelly.vOy = 0;
@@ -436,9 +437,10 @@
         }
       }
 
+      let npcQueue = ['yuan', 'jiang', 'tuan', 'ju'];
       function spawnNpcCameo() {
-        const pool = ['yuan', 'jiang', 'tuan', 'ju'];
-        const kind = pool[Math.floor(Math.random() * pool.length)];
+        if (npcQueue.length === 0) npcQueue = ['yuan', 'jiang', 'tuan', 'ju'];
+        const kind = npcQueue.shift();
         const leftSide = Math.random() < 0.5;
         const x = leftSide ? 66 : VW - 66;
         const y = 556;
@@ -455,7 +457,7 @@
         if (!activeNpc || state !== 'playing') return;
         const n = activeNpc;
         activeNpc = null;
-        npcSpawnCd = 6.2 + Math.random() * 2.5;
+        npcSpawnCd = 4.6 + Math.random() * 1.4;
         playMp3('fanfare', 0.72, 1.15);
         spawnBurst(n.x, n.y, ['#fbbf24', '#38bdf8', '#f472b6'], 20, ['✨', '💖', '🐟']);
 
@@ -836,18 +838,19 @@
 
         // Gray-Test Cat Voice Toggle (OFF) + Optional Real Shang Purr ASMR Toggle + Soft SFX/BGM + Pause!
         const showPause = (state === 'playing' || state === 'paused');
-        const rightBase = showPause ? VW - 224 : VW - 178;
-        drawCanvasButton('btn_catvoice', rightBase, 9, 56, 30, isCatVoiceOn() ? '🐱叫:开' : '🐱叫:关', isCatVoiceOn() ? '#ec4899' : '#475569', isCatVoiceOn() ? '#db2777' : '#334155', '#ffffff', 10, toggleCatVoice);
-        drawCanvasButton('btn_purr', rightBase + 60, 9, 58, 30, purrOn ? '💤呼噜开' : '💤呼噜关', purrOn ? '#f59e0b' : '#475569', purrOn ? '#d97706' : '#334155', '#ffffff', 10, togglePurr);
-        const soundLabels = ['🔇静', '🔔音', '🔊乐'];
-        drawCanvasButton('btn_sound', rightBase + 122, 9, 48, 30, soundLabels[soundMode], '#9d174d', '#831843', '#ffffff', 10, () => {
+        const rightBase = showPause ? VW - 226 : VW - 180;
+        drawCanvasButton('btn_catvoice', rightBase, 9, 54, 30, isCatVoiceOn() ? '🐱叫开' : '🐱叫关', isCatVoiceOn() ? '#ec4899' : '#475569', isCatVoiceOn() ? '#db2777' : '#334155', '#ffffff', 10, toggleCatVoice);
+        drawCanvasButton('btn_purr', rightBase + 58, 9, 58, 30, purrOn ? '💤呼噜开' : '💤呼噜关', purrOn ? '#f59e0b' : '#475569', purrOn ? '#d97706' : '#334155', '#ffffff', 10, togglePurr);
+        const soundLabels = ['🔇音关', '🔔音开', '🔊乐开'];
+        drawCanvasButton('btn_sound', rightBase + 120, 9, 54, 30, soundLabels[soundMode], soundMode === 0 ? '#475569' : '#9d174d', soundMode === 0 ? '#334155' : '#831843', '#ffffff', 10, () => {
           soundMode = (soundMode + 1) % 3;
           STORE.set(KEY_SOUND, soundMode);
           syncLoops();
           if (soundMode > 0) playMp3('pop', 0.55, 1.15);
+          showToast(soundMode === 0 ? '🔇 音效已全部关闭' : (soundMode === 1 ? '🔔 柔和捏捏音效已开启' : '🔊 柔和音效 + 轻配乐已开启'), '#9d174d');
         });
         if (showPause) {
-          drawCanvasButton('btn_pause', VW - 50, 9, 44, 30, state === 'paused' ? '▶' : '⏸', '#ec4899', '#db2777', '#ffffff', 12, togglePause);
+          drawCanvasButton('btn_pause', VW - 48, 9, 42, 30, state === 'paused' ? '▶' : '⏸', '#ec4899', '#db2777', '#ffffff', 12, togglePause);
         }
 
         // Gameplay HUD: Overtake Pill + Fever Bar + Skin Quick-Switch Pills at bottom!

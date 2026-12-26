@@ -773,7 +773,7 @@
               <div class="stat-lbl" data-i18n="statScore">最高分总和 🏆</div>
             </div>
             <div class="stat-box">
-              <div id="stat-games-count" class="stat-val">10</div>
+              <div id="stat-games-count" class="stat-val">11</div>
               <div class="stat-lbl" data-i18n="statGames">可玩小游戏 🎮</div>
             </div>
           </div>
@@ -790,7 +790,7 @@
         </div>
 
         <div class="filter-tabs" role="tablist" aria-label="游戏分类">
-          <button class="tab-btn active" data-filter="all" data-i18n="filterAll">全部 (10)</button>
+          <button class="tab-btn active" data-filter="all" data-i18n="filterAll">全部 (11)</button>
           <button class="tab-btn" data-filter="duo" data-i18n="filterDuo">双猫主角</button>
           <button class="tab-btn" data-filter="action" data-i18n="filterAction">跳跃跑酷</button>
           <button class="tab-btn" data-filter="casual" data-i18n="filterCasual">合成解压</button>
@@ -798,6 +798,24 @@
       </div>
 
       <div id="games-grid" class="games-grid">
+        <!-- 11. Cat Squish (Cute-IP Pink-Cap Healing Squish!) -->
+        <a class="game-card" href="/games/cat-squish/" data-cats="duo casual" data-best-key="sx_squish_best">
+          <div class="game-cover-wrap">
+            <img src="/assets/cover-cat-squish.png" alt="小商小夏 · 捏捏小猫解压版" loading="eager" />
+            <span class="new-ribbon" data-i18n="badgeSquish">NEW · 粉帽解压</span>
+            <span class="best-ribbon hidden"></span>
+          </div>
+          <div class="game-body">
+            <div class="game-tags">
+              <span class="tag" data-i18n="tagSquish1">治愈捏脸</span>
+              <span class="tag sage" data-i18n="tagCommon">升级 · NPC · 排名</span>
+            </div>
+            <h3 class="game-title" data-i18n="g11Title">小商小夏 · 捏捏小猫解压版</h3>
+            <p class="game-desc" data-i18n="g11Desc">一捏就软！粉帽小夏/围巾小商/双猫贴贴三皮肤随心切，轻戳揉脸糯米回弹，原石铠护盾+讲解石秘籍，可选真实呼噜 ASMR！</p>
+            <span class="game-play-btn" data-i18n="playNow">立即开玩 →</span>
+          </div>
+        </a>
+
         <!-- 10. Dual-Cat Heist (One-Tap Living-Room Comedy Heist!) -->
         <a class="game-card" href="/games/dual-cat-heist/" data-cats="duo casual" data-best-key="sx_dual_best">
           <div class="game-cover-wrap">
@@ -1061,10 +1079,11 @@
           statGames: '可玩小游戏 🎮',
           arcadeTitle: '猫咪游戏大厅',
           arcadeDesc: '全系列标配：局内升级戴皇冠 · 跨局小鱼干养成 · 团团/橘座/布丁 NPC · 实时冲榜',
-          filterAll: '全部 (10)',
+          filterAll: '全部 (11)',
           filterDuo: '双猫主角',
           filterAction: '跳跃跑酷',
           filterCasual: '合成解压',
+          badgeSquish: 'NEW · 粉帽解压',
           badgeHeist: 'NEW · 一键爽感',
           badgeStack: 'NEW · 纯手动叠层',
           badgePro: 'NEW · 云端微操',
@@ -1075,6 +1094,7 @@
           badgeUpgrade: '升级版',
           badgeCoop: '1P / 2P 同屏',
           badgeBreeds: '4种花色',
+          tagSquish1: '治愈捏脸',
           tagHeist1: '双猫配合',
           tagStack1: '手动叠层',
           tagPro1: '微操二段跳',
@@ -1086,6 +1106,8 @@
           tagMat1: '双猫合作',
           tagFish1: '经典接鱼',
           tagCommon: '升级 · NPC · 排名',
+          g11Title: '小商小夏 · 捏捏小猫解压版',
+          g11Desc: '一捏就软！粉帽小夏/围巾小商/双猫贴贴三皮肤随心切，轻戳揉脸糯米回弹，原石铠护盾+讲解石秘籍，可选真实呼噜 ASMR！',
           g10Title: '小商小夏 · 双猫大劫案',
           g10Desc: '点屏幕一键爽玩！哥哥压开关/引开扫地机/纸箱挡风扛局，妹妹钻猫洞/吹炸毛/飞扑抢终极大金枪鱼罐头，0 惩罚笑不停！',
           g9Title: '小商小夏 · 猫塔叠叠乐',
@@ -1146,10 +1168,11 @@
           statGames: 'Playable Games 🎮',
           arcadeTitle: 'Cat Games Arcade',
           arcadeDesc: 'Every game includes: Level-up cosmetics · Fish-coin upgrades · Interactive Cat NPCs · Live Rankings',
-          filterAll: 'All (10)',
+          filterAll: 'All (11)',
           filterDuo: 'Twin Cats',
           filterAction: 'Jump & Run',
           filterCasual: 'Merge & Catch',
+          badgeSquish: 'NEW · MOCHI SQUISH',
           badgeHeist: 'NEW · ONE-TAP',
           badgeStack: 'NEW · MANUAL STACK',
           badgePro: 'NEW · DOUBLE JUMP',
@@ -1160,6 +1183,7 @@
           badgeUpgrade: 'UPGRADED',
           badgeCoop: '1P / 2P CO-OP',
           badgeBreeds: '4 BREEDS',
+          tagSquish1: 'Mochi Squish',
           tagHeist1: 'Twin Heist',
           tagStack1: 'Stack Timing',
           tagPro1: 'Double Jump',
@@ -1171,6 +1195,8 @@
           tagMat1: 'Twin Co-op',
           tagFish1: 'Classic Catch',
           tagCommon: 'Upgrades · NPCs · Rank',
+          g11Title: 'Shang & Xia: Cat Squish',
+          g11Desc: 'Ultra-soft mochi cat cheeks! Switch Pink-Beanie Xia, Yellow-Scarf Shang & Twin skins, summon Stone Lion NPCs, and enjoy optional real purr ASMR!',
           g10Title: 'Shang & Xia: Dual-Cat Heist',
           g10Desc: 'One-tap slapstick heist! Big Bro hits switches, lures Roombas & blocks fans while Lil Sis sneaks through flaps for the giant tuna can!',
           g9Title: 'Shang & Xia: Cat Tower Stack',
@@ -1268,6 +1294,7 @@
       }
       function syncLocalArcadeStats() {
         const coins =
+          readInt('sx_squish_coins') +
           readInt('sx_dual_coins') +
           readInt('sx_rush_coins') +
           readInt('sx_yard_coins') +
@@ -1277,6 +1304,7 @@
           readInt('sx_cats_coins') +
           readInt('cat_pounce_coins');
         const bestSum =
+          readInt('sx_squish_best') +
           readInt('sx_dual_best') +
           readInt('sx_sky_stack_best') +
           readInt('sx_sky_pro_best') +
