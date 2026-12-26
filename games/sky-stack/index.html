@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>小商小夏 · 真·叠猫冲云霄（手动叠层版）</title>
+  <title>小商小夏 · 猫塔叠叠乐</title>
   <link rel="icon" href="/favicon.svg" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -22,7 +22,7 @@
   </style>
 </head>
 <body>
-  <canvas id="game-canvas" aria-label="小商小夏真叠猫冲云霄画布"></canvas>
+  <canvas id="game-canvas" aria-label="小商小夏猫塔叠叠乐画布"></canvas>
   <script>
     (function () {
       'use strict';
@@ -471,7 +471,7 @@
 
         spawnNextBlock();
         state = 'playing';
-        showToast('🐾 看准踏板滑来瞬间，点屏幕起跳叠上去！你能叠几层？', '#f59e0b');
+        showToast('🐾 第一层慢慢来，看准踏板点屏幕起跳！你能叠几层？', '#f59e0b');
         playShangMeow(0.56);
         syncBgm();
       }
@@ -737,7 +737,7 @@
 
         // Move incoming sliding block (oscillates cleanly if player waits, slows 28% during Pudding!)
         if (currBlock) {
-          const spd = currBlock.baseSpd * (cat.puddingTimer > 0 ? 0.72 : 1.0);
+          const spd = currBlock.baseSpd * (cat.puddingTimer > 0 ? 0.72 : 1.0) * (floors === 0 ? 0.5 : 1.0); // first-floor grace: half speed
           currBlock.x += currBlock.dir * spd * dt;
           const minX = 16 + currBlock.w * 0.5;
           const maxX = VW - 16 - currBlock.w * 0.5;
@@ -774,7 +774,7 @@
         }
 
         // Side collision (BONK!) if cat is standing/low on prev block when incoming block sweeps into them!
-        if (currBlock && cat.y + 22 > currBlock.y + 8) {
+        if (currBlock && floors > 0 && cat.y + 22 > currBlock.y + 8) { // first-floor grace: no side-collision fail before first stack
           const hitDist = currBlock.w * 0.5 + 15;
           if (Math.abs(currBlock.x - cat.x) < hitDist) {
             triggerFail('💥 慢了一拍被撞飞！', currBlock.dir);
@@ -1351,7 +1351,7 @@
           drawTwinCats(ctx, VW * 0.5, 280, 2.05, 'sit', 1, 2, tSec, false, false, 0);
 
           ctx.fillStyle = '#ffffff'; ctx.font = '900 26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('真·叠猫冲云霄', VW * 0.5, 392);
+          ctx.fillText('猫塔叠叠乐', VW * 0.5, 392);
           drawCanvasButton('btn_start', 62, 434, VW - 124, 66, '🐾 开始叠层！', '#f59e0b', '#ea580c', '#ffffff', 23, startNewRun);
         } else if (state === 'paused') {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
@@ -1459,7 +1459,7 @@
           btnLabel = `📤 差 ${gap} 分超 ${nextTarget.name}(第${rank - 1}名)！分享复活`;
           gapClause = `只差 ${gap} 分就超越 ${nextTarget.name}`;
         }
-        const shareText = `我在 RobiPaw《真·叠猫冲云霄》手控叠到 ${floors} 层（Lv.${lvObj.lv} ${lvObj.name}），${gapClause}！你能叠几层？🐾`;
+        const shareText = `我在 RobiPaw《猫塔叠叠乐》手控叠到 ${floors} 层（Lv.${lvObj.lv} ${lvObj.name}），${gapClause}！你能叠几层？🐾`;
         return { btnLabel, shareText };
       }
 
@@ -1490,7 +1490,7 @@
           showToast('💖 复活成功！塔面恢复全宽 + 4秒减速 + 1层云盾！', '#10b981');
         };
         if (navigator.share) {
-          const payload = { title: 'RobiPaw · 真·叠猫冲云霄', text: shareText };
+          const payload = { title: 'RobiPaw · 猫塔叠叠乐', text: shareText };
           if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) payload.url = shareUrl;
           navigator.share(payload).then(applyRevive).catch(err => {
             if (err && err.name === 'AbortError') showToast('分享给好友即可立刻满宽复活哦~', '#f59e0b');
@@ -1514,7 +1514,7 @@
 
         g.fillStyle = 'rgba(15, 23, 42, 0.86)'; g.beginPath(); g.roundRect(120, 44, 480, 48, 24); g.fill();
         g.fillStyle = '#fef08a'; g.font = '800 23px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('小商小夏 · 真·叠猫冲云霄', 360, 68);
+        g.fillText('小商小夏 · 猫塔叠叠乐', 360, 68);
 
         drawTwinCats(g, 360, 224, 2.5, 'sit', lvObj.lv, rank, 0.4, false, false, 0);
 
