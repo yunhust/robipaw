@@ -888,16 +888,34 @@
         ctx.font = `${isBoss ? 50 : 38}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(isBoss ? '🥫' : '🐟', L.fishPos.x, fy);
 
-        // 5. Pulsing Target Spotlight Ring (shows PERFECT timing glow!)
+        // 5. Pulsing Trajectory Arc + Target Spotlight Ring (0.2s instant visual comprehension!)
         const curBeat = L.beats[beatIdx];
         if (state === 'playing' && curBeat && !activeDash) {
+          const act = curBeat.who === 'shang' ? shang : xia;
           const isPerf = Math.sin(timingPulse * 4.2) > 0.12;
           const rad = 28 + Math.sin(tSec * 7) * 5;
+          // Animated glowing dashed arc connecting the active cat -> target!
+          ctx.save();
+          ctx.strokeStyle = curBeat.who === 'shang' ? 'rgba(245, 158, 11, 0.78)' : 'rgba(236, 72, 153, 0.78)';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([10, 8]);
+          ctx.lineDashOffset = -tSec * 48;
+          ctx.beginPath();
+          const mx = (act.x + curBeat.target.x) * 0.5;
+          const my = (act.y + curBeat.target.y) * 0.5 - 32;
+          ctx.moveTo(act.x, act.y);
+          ctx.quadraticCurveTo(mx, my, curBeat.target.x, curBeat.target.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
           ctx.strokeStyle = isPerf ? '#facc15' : '#ec4899';
           ctx.lineWidth = isPerf ? 4.5 : 3;
           ctx.beginPath(); ctx.arc(curBeat.target.x, curBeat.target.y, rad, 0, Math.PI * 2); ctx.stroke();
-          ctx.font = '22px system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(isPerf ? '✨👇' : '👇', curBeat.target.x, curBeat.target.y - rad - 10);
+          ctx.fillStyle = isPerf ? '#f59e0b' : '#db2777';
+          ctx.beginPath(); ctx.roundRect(curBeat.target.x - 32, curBeat.target.y - rad - 30, 64, 22, 11); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = '900 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isPerf ? '✨点我!' : '👆点我', curBeat.target.x, curBeat.target.y - rad - 19);
         }
 
         // 6. Official IP Cats: Bigger Strong Shang (rad=30) + Dainty Xia (rad=25)!
