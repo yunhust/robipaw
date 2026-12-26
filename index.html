@@ -773,7 +773,7 @@
               <div class="stat-lbl" data-i18n="statScore">最高分总和 🏆</div>
             </div>
             <div class="stat-box">
-              <div id="stat-games-count" class="stat-val">7</div>
+              <div id="stat-games-count" class="stat-val">9</div>
               <div class="stat-lbl" data-i18n="statGames">可玩小游戏 🎮</div>
             </div>
           </div>
@@ -790,7 +790,7 @@
         </div>
 
         <div class="filter-tabs" role="tablist" aria-label="游戏分类">
-          <button class="tab-btn active" data-filter="all" data-i18n="filterAll">全部 (7)</button>
+          <button class="tab-btn active" data-filter="all" data-i18n="filterAll">全部 (9)</button>
           <button class="tab-btn" data-filter="duo" data-i18n="filterDuo">双猫主角</button>
           <button class="tab-btn" data-filter="action" data-i18n="filterAction">跳跃跑酷</button>
           <button class="tab-btn" data-filter="casual" data-i18n="filterCasual">合成解压</button>
@@ -798,7 +798,43 @@
       </div>
 
       <div id="games-grid" class="games-grid">
-        <!-- 7. Cat Rush (Newest!) -->
+        <!-- 9. Sky Stack Manual (Plan B: Zero Auto-Ascend!) -->
+        <a class="game-card" href="/games/sky-stack/" data-cats="duo action" data-best-key="sx_sky_stack_best">
+          <div class="game-cover-wrap">
+            <img src="/assets/cover-sky-tower.png" alt="小商小夏 · 真·叠猫冲云霄（手动叠层版）" loading="eager" />
+            <span class="new-ribbon" data-i18n="badgeStack">NEW · 纯手动叠层</span>
+            <span class="best-ribbon hidden"></span>
+          </div>
+          <div class="game-body">
+            <div class="game-tags">
+              <span class="tag" data-i18n="tagStack1">手动叠层</span>
+              <span class="tag sage" data-i18n="tagCommon">升级 · NPC · 排名</span>
+            </div>
+            <h3 class="game-title" data-i18n="g9Title">小商小夏 · 真·叠猫冲云霄</h3>
+            <p class="game-desc" data-i18n="g9Desc">零自动上升！看准左右滑来的踏板单指起跳精准叠层，连击 PERFECT 音阶暴涨，你能叠破 10 层吗？</p>
+            <span class="game-play-btn" data-i18n="playNow">立即开玩 →</span>
+          </div>
+        </a>
+
+        <!-- 8. Sky Tower Pro (Plan A: Micro-Control Climber!) -->
+        <a class="game-card" href="/games/sky-tower-pro/" data-cats="duo action" data-best-key="sx_sky_pro_best">
+          <div class="game-cover-wrap">
+            <img src="/assets/cover-sky-tower.png" alt="小商小夏 · 叠猫冲云霄 Pro（微操攀登版）" loading="eager" />
+            <span class="new-ribbon" data-i18n="badgePro">NEW · 微操攀登</span>
+            <span class="best-ribbon hidden"></span>
+          </div>
+          <div class="game-body">
+            <div class="game-tags">
+              <span class="tag" data-i18n="tagPro1">微操二段跳</span>
+              <span class="tag sage" data-i18n="tagCommon">升级 · NPC · 排名</span>
+            </div>
+            <h3 class="game-title" data-i18n="g8Title">小商小夏 · 叠猫冲云霄 Pro</h3>
+            <p class="game-desc" data-i18n="g8Desc">稳节奏禁连环自动飞！滑动走位 + 轻点空中二段跳、踩扁小黄瓜/扫地机、点屏热气球喷火，手控闯 5 大生态层！</p>
+            <span class="game-play-btn" data-i18n="playNow">立即开玩 →</span>
+          </div>
+        </a>
+
+        <!-- 7. Cat Rush -->
         <a class="game-card" href="/games/cat-rush/" data-cats="duo action" data-best-key="sx_rush_best">
           <div class="game-cover-wrap">
             <img src="/assets/cover-cat-rush.png" alt="小商小夏 · 猫群大冲锋" loading="eager" />
@@ -996,10 +1032,12 @@
           statGames: '可玩小游戏 🎮',
           arcadeTitle: '猫咪游戏大厅',
           arcadeDesc: '全系列标配：局内升级戴皇冠 · 跨局小鱼干养成 · 团团/橘座/布丁 NPC · 实时冲榜',
-          filterAll: '全部 (7)',
+          filterAll: '全部 (9)',
           filterDuo: '双猫主角',
           filterAction: '跳跃跑酷',
           filterCasual: '合成解压',
+          badgeStack: 'NEW · 纯手动叠层',
+          badgePro: 'NEW · 微操攀登',
           badgeNew: 'NEW · 爆款',
           badgeYard: '图鉴收集',
           badgeMerge: '爆款合成',
@@ -1007,6 +1045,8 @@
           badgeUpgrade: '升级版',
           badgeCoop: '1P / 2P 同屏',
           badgeBreeds: '4种花色',
+          tagStack1: '手动叠层',
+          tagPro1: '微操二段跳',
           tagRush1: '猫群冲锋',
           tagYard1: '猫咪后院',
           tagMerge1: '物理合成',
@@ -1015,6 +1055,10 @@
           tagMat1: '双猫合作',
           tagFish1: '经典接鱼',
           tagCommon: '升级 · NPC · 排名',
+          g9Title: '小商小夏 · 真·叠猫冲云霄',
+          g9Desc: '零自动上升！看准左右滑来的踏板单指起跳精准叠层，连击 PERFECT 音阶暴涨，你能叠破 10 层吗？',
+          g8Title: '小商小夏 · 叠猫冲云霄 Pro',
+          g8Desc: '稳节奏禁连环自动飞！滑动走位 + 轻点空中二段跳、踩扁小黄瓜/扫地机、点屏热气球喷火，手控闯 5 大生态层！',
           g7Title: '小商小夏 · 猫群大冲锋',
           g7Desc: '单指拖动百猫狂飙！穿过 +25 / ×2 / 窄金门 ×3 滚雪球暴增，踩团团加速、抢橘座护盾，一举冲垮巨型罐头城堡 Boss！',
           g6Title: '小商小夏 · 喵喵小后院',
@@ -1065,10 +1109,12 @@
           statGames: 'Playable Games 🎮',
           arcadeTitle: 'Cat Games Arcade',
           arcadeDesc: 'Every game includes: Level-up cosmetics · Fish-coin upgrades · Interactive Cat NPCs · Live Rankings',
-          filterAll: 'All (7)',
+          filterAll: 'All (9)',
           filterDuo: 'Twin Cats',
           filterAction: 'Jump & Run',
           filterCasual: 'Merge & Catch',
+          badgeStack: 'NEW · MANUAL STACK',
+          badgePro: 'NEW · PRO CLIMBER',
           badgeNew: 'NEW · HIT',
           badgeYard: 'COLLECT',
           badgeMerge: 'HOT MERGE',
@@ -1076,6 +1122,8 @@
           badgeUpgrade: 'UPGRADED',
           badgeCoop: '1P / 2P CO-OP',
           badgeBreeds: '4 BREEDS',
+          tagStack1: 'Stack Timing',
+          tagPro1: 'Double Jump',
           tagRush1: 'Mob Rush',
           tagYard1: 'Cat Yard',
           tagMerge1: 'Suika Merge',
@@ -1084,6 +1132,10 @@
           tagMat1: 'Twin Co-op',
           tagFish1: 'Classic Catch',
           tagCommon: 'Upgrades · NPCs · Rank',
+          g9Title: 'Shang & Xia: True Cat Stack',
+          g9Desc: 'Zero auto-ascend! Time your one-tap jumps onto sliding blocks, chain PERFECT combos, and see if you can beat Floor 10!',
+          g8Title: 'Shang & Xia: Sky Tower Pro',
+          g8Desc: 'Paced micro-control climb! Steer + tap mid-air double jump, stomp cucumbers & Roombas, and fire the hot-air balloon yourself!',
           g7Title: 'Shang & Xia: Cat Rush',
           g7Desc: 'Swipe your cat swarm through +25, ×2 & narrow ×3 golden gates to snowball into 200+ cats and smash the giant Tuna Castle Boss!',
           g6Title: 'Shang & Xia: Cat Yard',
@@ -1165,7 +1217,7 @@
         applyLang();
       });
 
-      // Read aggregate localStorage stats from all 7 RobiPaw games!
+      // Read aggregate localStorage stats from all RobiPaw games!
       function readInt(k) {
         try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; }
       }
@@ -1179,6 +1231,8 @@
           readInt('sx_cats_coins') +
           readInt('cat_pounce_coins');
         const bestSum =
+          readInt('sx_sky_stack_best') +
+          readInt('sx_sky_pro_best') +
           readInt('sx_rush_best') +
           readInt('sx_yard_best') +
           readInt('sx_merge_best') +
