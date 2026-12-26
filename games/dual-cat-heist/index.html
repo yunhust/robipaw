@@ -73,13 +73,13 @@
       const shop = Object.assign({ speed: 1, magnet: 1, crit: 1 }, STORE.getJSON(KEY_SHOP, {}));
 
       const SHOP_DEF = [
-        { id: 'speed',  icon: '⚡', name: '冲刺飞腿', max: 7, base: 16, valTxt: lv => `+${(lv - 1) * 10}%` },
-        { id: 'magnet', icon: '🧲', name: '鱼干磁铁', max: 7, base: 16, valTxt: lv => `+${(lv - 1) * 2}🐟` },
-        { id: 'crit',   icon: '✨', name: '默契暴击', max: 7, base: 18, valTxt: lv => `×${(1 + (lv - 1) * 0.15).toFixed(2)}` }
+        { id: 'speed',  icon: '⚡', name: '冲刺飞腿', max: 7, costs: [15, 25, 40, 60, 85, 115, 150], valTxt: lv => `+${(lv - 1) * 10}%` },
+        { id: 'magnet', icon: '🧲', name: '鱼干磁铁', max: 7, costs: [15, 25, 40, 60, 85, 115, 150], valTxt: lv => `+${(lv - 1) * 2}🐟` },
+        { id: 'crit',   icon: '✨', name: '默契暴击', max: 7, costs: [20, 30, 45, 65, 90, 120, 160], valTxt: lv => `×${(1 + (lv - 1) * 0.15).toFixed(2)}` }
       ];
       function shopCost(item) {
-        const lv = shop[item.id] || 1;
-        return Math.round(item.base * (1 + (lv - 1) * 0.65));
+        const lv = Math.max(1, Math.min(item.max, shop[item.id] || 1));
+        return item.costs[lv - 1] || item.costs[item.costs.length - 1];
       }
 
       // ============================================================
@@ -499,10 +499,10 @@
           perfectCount++;
           const bonus = addScore(120);
           addCoins(2);
-          addFloat(actor.x, actor.y - 42, `✨ PERFECT 默契 +${bonus}!`, '#fde047', 1.22);
+          addFloat(VW * 0.5, 194, `✨ PERFECT 默契 +${bonus}!`, '#fde047', 1.14);
         } else {
           const base = addScore(70);
-          addFloat(actor.x, actor.y - 38, `⚡ +${base}`, '#ffffff', 1.05);
+          addFloat(VW * 0.5, 198, `⚡ +${base}`, '#ffffff', 1.02);
         }
       }
 
@@ -734,9 +734,9 @@
           ctx.fillText(`Lv.${lv} (${it.valTxt(lv)})`, x + cw * 0.5, by + 34);
 
           ctx.fillStyle = maxed ? '#64748b' : (canBuy ? '#f59e0b' : '#475569');
-          ctx.beginPath(); ctx.roundRect(x + 12, by + 46, cw - 24, 15, 7); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.font = '800 10px system-ui, sans-serif';
-          ctx.fillText(maxed ? '已满级' : `${cost} 🐟`, x + cw * 0.5, by + 54);
+          ctx.beginPath(); ctx.roundRect(x + 10, by + 44, cw - 20, 18, 9); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = '900 11px ui-monospace, system-ui, sans-serif';
+          ctx.fillText(maxed ? '已满级' : `${cost} 🐟`, x + cw * 0.5, by + 53);
         });
       }
 
@@ -940,23 +940,25 @@
         ctx.fillRect(0, 0, VW, 48);
         let hx = 8;
         if (HAS_LOBBY_BACK) {
-          drawCanvasButton('btn_lobby', hx, 9, 48, 30, '←大厅', '#5b4375', '#3d2a52', '#ffffff', 10, () => { window.location.href = '/'; });
-          hx += 52;
+          drawCanvasButton('btn_lobby', hx, 9, 46, 30, '←大厅', '#5b4375', '#3d2a52', '#ffffff', 10, () => { window.location.href = '/'; });
+          hx += 50;
         }
-        ctx.fillStyle = '#fde68a'; ctx.font = '800 12px ui-monospace, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(`第${lvIdx + 1}/5关`, hx, 24); hx += 54;
-        ctx.fillStyle = '#ffffff'; ctx.fillText(`分${score}`, hx, 24); hx += 58;
+        ctx.fillStyle = '#fde68a'; ctx.font = '900 12px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(`关卡 ${lvIdx + 1} / 5`, hx, 24); hx += 64;
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 12px ui-monospace, sans-serif';
+        ctx.fillText(`分${score}`, hx, 24); hx += 56;
         ctx.fillStyle = '#7dd3fc'; ctx.fillText(`🐟${totalCoins}`, hx, 24);
 
         // Cat Voice Gray-Test Toggle (Defaults OFF!) + Sound + Pause
-        drawCanvasButton('btn_catvoice', VW - 186, 9, 64, 30, catVoiceOn ? '🐱叫:开' : '🐱叫:关', catVoiceOn ? '#db2777' : '#475569', catVoiceOn ? '#be185d' : '#334155', '#ffffff', 10, () => {
+        drawCanvasButton('btn_catvoice', VW - 180, 9, 60, 30, catVoiceOn ? '🐱叫:开' : '🐱叫:关', catVoiceOn ? '#db2777' : '#475569', catVoiceOn ? '#be185d' : '#334155', '#ffffff', 10, () => {
           catVoiceOn = !catVoiceOn;
           STORE.set(KEY_CAT_VOICE, catVoiceOn ? '1' : '0');
           if (catVoiceOn) playCatMeow(false);
+          showToast(catVoiceOn ? '🐱 已开启小商真猫叫声' : '🐱 已关闭猫叫（保留游戏音效）', '#475569');
         });
         const soundLabels = ['🔇静', '🔔音', '🔊乐'];
         const showPause = (state === 'playing' || state === 'paused');
-        drawCanvasButton('btn_sound', showPause ? VW - 118 : VW - 64, 9, 54, 30, soundLabels[soundMode], '#5b4375', '#3d2a52', '#ffffff', 10, () => {
+        drawCanvasButton('btn_sound', showPause ? VW - 116 : VW - 62, 9, 52, 30, soundLabels[soundMode], '#5b4375', '#3d2a52', '#ffffff', 10, () => {
           soundMode = (soundMode + 1) % 3;
           STORE.set(KEY_SOUND, soundMode);
           syncBgm();
@@ -990,17 +992,6 @@
           const bw = (VW - 48) * pulse, bh = 68 * pulse;
           const btnTxt = activeDash ? '⚡ 再点加速！兄妹狂飙中…' : (curBeat ? curBeat.btn : '🐾 过关庆祝中！');
           drawCanvasButton('btn_tap', (VW - bw) * 0.5, 636 - (bh - 68) * 0.5, bw, bh, btnTxt, '#ec4899', '#f97316', '#ffffff', 17, triggerOneTapAction);
-        }
-
-        // Toast Banner
-        if (toast && state === 'playing') {
-          const a = Math.min(1, toast.timer * 2.4, (toast.maxTimer - toast.timer) * 6);
-          ctx.save(); ctx.globalAlpha = Math.max(0, a);
-          ctx.fillStyle = toast.color;
-          ctx.beginPath(); ctx.roundRect(22, 134, VW - 44, 26, 13); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(toast.text, VW * 0.5, 147);
-          ctx.restore();
         }
 
         // 9. ULTRA-CLEAN START & PAUSE OVERLAYS (Zero clutter, tap anywhere!)
@@ -1116,8 +1107,10 @@
               ? `📤 差 ${nextTarget.score - score} 分超 ${nextTarget.name}！分享领 +500分 & 双倍🐟`
               : '📤 分享战绩给好友 · 领双倍小鱼干奖赏！';
             drawCanvasButton('btn_share', 28, btnY, VW - 56, 46, shareLbl, '#10b981', '#059669', '#ffffff', 12, triggerShareBonus);
-            btnY += 54;
+          } else {
+            drawCanvasButton('btn_share_done', 28, btnY, VW - 56, 46, '✅ 已分享战绩 · +500分 & 双倍🐟已到账！', '#047857', '#065f46', '#d1fae5', 12, null, true);
           }
+          btnY += 54;
 
           const halfW = (VW - 66) * 0.5;
           drawCanvasButton('btn_replay', 28, btnY, halfW, 46, '🔁 冲榜再刷', '#ec4899', '#db2777', '#ffffff', 15, () => loadStage(0, true));
@@ -1126,6 +1119,19 @@
           // Chapter 2 viral comment teaser!
           ctx.fillStyle = '#fde68a'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('🔜 第二章「厨房冰箱大作战」筹备中 · 评论区扣 1 催更！', VW * 0.5, btnY + 64);
+        }
+
+        // Global Toast Banner (renders ON TOP of all states including Victory Settlement!)
+        if (toast) {
+          const a = Math.min(1, toast.timer * 2.4, (toast.maxTimer - toast.timer) * 6);
+          const ty = state === 'playing' ? 134 : 58;
+          ctx.save(); ctx.globalAlpha = Math.max(0, a);
+          ctx.fillStyle = toast.color;
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(20, ty, VW - 40, 30, 15); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(toast.text, VW * 0.5, ty + 15);
+          ctx.restore();
         }
 
         ctx.restore();
@@ -1146,21 +1152,26 @@
         const shareUrl = (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) ? window.location.href : 'robipaw.com';
         const text = `我在 RobiPaw《小商小夏 · 双猫大劫案》全通客厅5关偷走终极大罐头（得分 ${score}）！第3关妹妹被风扇吹炸毛太好笑啦 🐾`;
         const apply = () => {
+          if (shareBonusUsed) return;
           shareBonusUsed = true;
           addScore(500);
           addCoins(Math.max(15, runCoins));
           playMp3('fanfare', 0.9, 1.08);
-          showToast('💖 分享成功！已加 +500 分 & 双倍鱼干奖励！', '#10b981');
+          showToast('💖 分享成功！+500 分 & 双倍小鱼干已到账！', '#10b981');
         };
         if (navigator.share) {
           const payload = { title: 'RobiPaw · 双猫大劫案', text };
           if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) payload.url = shareUrl;
           navigator.share(payload).then(apply).catch(err => {
             if (err && err.name === 'AbortError') showToast('分享给好友即可立即领 +500 分和双倍鱼干~', '#f59e0b');
-            else copyFallback(`${text} ${shareUrl}`).then(() => { setTimeout(apply, 350); });
+            else {
+              showToast('📋 战绩文案已复制！正在发放分享奖励…', '#0ea5e9');
+              copyFallback(`${text} ${shareUrl}`).then(() => { setTimeout(apply, 420); });
+            }
           });
         } else {
-          copyFallback(`${text} ${shareUrl}`).then(() => { setTimeout(apply, 350); });
+          showToast('📋 战绩文案已复制！正在发放分享奖励…', '#0ea5e9');
+          copyFallback(`${text} ${shareUrl}`).then(() => { setTimeout(apply, 420); });
         }
       }
 
@@ -1200,6 +1211,8 @@
         g.fillStyle = '#ffffff'; g.font = '700 21px system-ui, sans-serif'; g.fillText(POSTER_WATERMARK, 360, 822);
 
         const a = document.createElement('a'); a.download = `robipaw_dual_cat_heist_${score}.png`; a.href = pc.toDataURL('image/png'); a.click();
+        playMp3('pop', 0.72, 1.2);
+        showToast('📸 劫案战绩海报已生成并保存！', '#2563eb');
       }
 
       // ============================================================
