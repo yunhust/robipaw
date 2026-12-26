@@ -1641,5 +1641,19 @@
       requestAnimationFrame(loop);
     })();
   </script>
-</body>
+<script>/* robipaw gray test 2026-12-26: cat voice default OFF, sfx unchanged */
+(function(){var FPS=[[32403, "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"], [20143, "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"], [22727, "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo="], [13855, "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="], [10375, "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"]];var KEY='robipaw_cat_voice';
+function on(){try{return localStorage.getItem(KEY)==='on'}catch(e){return false}}
+var orig=HTMLAudioElement.prototype.play;
+HTMLAudioElement.prototype.play=function(){var src=this.src||'';
+ if(!on()){for(var i=0;i<FPS.length;i++){if(src.length===FPS[i][0]&&src.slice(-60)===FPS[i][1])return Promise.resolve();}}
+ return orig.apply(this,arguments);};
+function btn(){var b=document.createElement('button');b.id='catVoiceToggle';
+ b.textContent=on()?'🐱猫叫:开':'🐱猫叫:关';
+ b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.75);color:#333;opacity:.85';
+ b.onclick=function(e){e.stopPropagation();try{localStorage.setItem(KEY,on()?'off':'on')}catch(_){}
+  b.textContent=on()?'🐱猫叫:开':'🐱猫叫:关';};
+ document.body.appendChild(b);}
+if(document.body)btn();else document.addEventListener('DOMContentLoaded',btn);})();
+</script></body>
 </html>
