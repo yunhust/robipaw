@@ -3,39 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>每日运营 · 小商和小夏抖音数据 | RobiPaw</title>
-<meta name="description" content="小商和小夏抖音账号每日运营数据：游戏播放、置顶与趋势，每天 20:00 更新。">
+<title>每日运营 · 矩阵账号数据 | RobiPaw</title>
+<meta name="description" content="RobiPaw 矩阵账号每日运营数据：各账号游戏播放、置顶与趋势，每天 20:00 更新。">
 <link rel="canonical" href="https://robipaw.com/ops/">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0f172a;color:#e2e8f0}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 a{color:#7dd3fc;text-decoration:none}
-h1{font-size:28px;margin:12px 0 4px}.sub{color:#94a3b8;margin:0 0 20px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+h1{font-size:28px;margin:12px 0 4px}.sub{color:#94a3b8;margin:0 0 20px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,1fr)}}
 .card{background:#1e293b;border-radius:14px;padding:14px;text-align:center}
 .card b{display:block;font-size:26px;color:#fbbf24}.card span{font-size:13px;color:#94a3b8}
-h2{font-size:19px;margin:24px 0 10px}
+h2{font-size:19px;margin:26px 0 10px}
 table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:14px;overflow:hidden}
-th,td{padding:11px 12px;text-align:left;font-size:15px;border-bottom:1px solid #334155}
-th{color:#94a3b8;font-weight:600}td.num{text-align:right;font-variant-numeric:tabular-nums;color:#fbbf24;font-weight:700}
-.pin{color:#f472b6;font-size:12px}.dim{color:#94a3b8}
+th,td{padding:11px 12px;text-align:left;font-size:15px;border-bottom:1px solid #334155;vertical-align:top}
+th{color:#94a3b8;font-weight:600}td.num{text-align:right;font-variant-numeric:tabular-nums;color:#fbbf24;font-weight:700;white-space:nowrap}
+.pin{color:#f472b6;font-size:12px}.dim{color:#94a3b8;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#14532d;color:#86efac}
+.badge.soon{background:#334155;color:#94a3b8}
 .note{background:#1e293b;border-radius:14px;padding:14px 16px;line-height:1.7}
-footer{margin-top:28px;color:#64748b;font-size:13px}
+.acct{background:#16213a;border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:14px}
+.acct h3{margin:0 0 2px;font-size:18px}.acct .meta{color:#94a3b8;font-size:13px;margin-bottom:10px}
+.acct table{background:#1e293b}
+footer{margin-top:28px;color:#64748b;font-size:13px;line-height:1.7}
 </style>
 </head>
 <body>
 <div class="wrap">
 <p><a href="/">← 回游戏大厅</a></p>
 <h1>📊 每日运营</h1>
-<p class="sub">抖音「小商和小夏」运营数据 · 每天 20:00 更新 · 首期 2026-12-26（数据截至 18:22）</p>
+<p class="sub">RobiPaw 矩阵账号运营数据 · 每天 20:00 更新<br>本版 2026-12-26 18:25 发布，数据截至当日 18:22（抖音创作者中心盘点），今晚 20:00 刷新当日口径。</p>
 
+<!-- 矩阵构架：汇总 → 账号列表 → 每账号数据。新增账号时在账号列表加一行、在下方复制一个 .acct 区块填数据，汇总数字同步累加。 -->
+<h2>矩阵汇总</h2>
 <div class="cards">
+<div class="card"><b>1</b><span>运营中账号</span></div>
 <div class="card"><b>8</b><span>款游戏</span></div>
 <div class="card"><b>9</b><span>条已发布</span></div>
 <div class="card"><b>2,584</b><span>总播放</span></div>
 </div>
 
-<h2>2026-12-26 播放榜</h2>
+<h2>账号列表</h2>
+<table>
+<tr><th>账号</th><th>定位</th><th>状态</th><th style="text-align:right">总播放</th></tr>
+<tr><td><b>小商和小夏</b><br><span class="dim">抖音号 56395497012</span></td><td>中文主号 · 猫咪小游戏</td><td><span class="badge">运营中</span></td><td class="num">2,584</td></tr>
+<tr><td><b>RobiPaw</b><br><span class="dim">英文号</span></td><td>国际版 · TikTok Minis 预备</td><td><span class="badge soon">筹备中</span></td><td class="num">—</td></tr>
+<tr><td><b>矩阵新号 1</b></td><td>待定</td><td><span class="badge soon">预留</span></td><td class="num">—</td></tr>
+<tr><td><b>矩阵新号 2</b></td><td>待定</td><td><span class="badge soon">预留</span></td><td class="num">—</td></tr>
+</table>
+
+<h2>各账号数据</h2>
+
+<div class="acct" id="acct-shangxia">
+<h3>🐱 小商和小夏</h3>
+<div class="meta">抖音号 56395497012 · 8 款游戏 / 10 条作品 / 9 条已发布 · 2026-12-26 播放榜</div>
 <table>
 <tr><th>游戏</th><th style="text-align:right">播放</th></tr>
 <tr><td>捏捏小猫 <span class="pin">置顶</span></td><td class="num">791</td></tr>
@@ -44,21 +66,34 @@ footer{margin-top:28px;color:#64748b;font-size:13px}
 <tr><td>捏捏小猫带音效版</td><td class="num">287</td></tr>
 <tr><td>喵喵合成大贴贴</td><td class="num">223</td></tr>
 <tr><td>喵星扑小鱼</td><td class="num">212</td></tr>
-<tr><td>猫塔叠叠乐 <span class="dim">今日上架</span></td><td class="num">72</td></tr>
+<tr><td>猫塔叠叠乐 <span class="dim">今日 16:52 上架，已过审</span></td><td class="num">72</td></tr>
 <tr><td>垫上大作战</td><td class="num">27</td></tr>
 <tr><td>凌晨三点跑酷</td><td class="num">15</td></tr>
 <tr><td>喵喵小后院 <span class="dim">私密撤回重改中</span></td><td class="num">—</td></tr>
 </table>
+</div>
+
+<div class="acct" id="acct-robipaw-en">
+<h3>🌍 RobiPaw（英文号）</h3>
+<div class="meta">筹备中 · 账号开通后在此填首日数据</div>
+<div class="note dim">暂无数据。</div>
+</div>
+
+<div class="acct" id="acct-matrix-1">
+<h3>➕ 矩阵新号 1</h3>
+<div class="meta">预留位 · 开号后复制上方账号区块填数据</div>
+<div class="note dim">暂无数据。</div>
+</div>
 
 <h2>今日要点</h2>
 <div class="note">
-· 捏捏两版合计 1,078、叠猫两版合计 957，两款主力趋势向好。<br>
-· 置顶三条：捏捏小猫、叠猫 v2.0、叠猫完整版。<br>
-· 《猫塔叠叠乐》今日 16:52 上架，已过审，播放爬升中。<br>
-· 官网 9 款中，猫群大冲锋、叠猫微操版尚未上抖音。
+· 捏捏两版合计 1,078、叠猫两版合计 957，两款主力趋势向好，置顶已换为捏捏、叠猫 v2.0、叠猫完整版。<br>
+· 《猫塔叠叠乐》今日上架已过审，播放爬升中（盘点时 67→72）。<br>
+· 官网 9 款中猫群大冲锋、叠猫微操版待上抖音；以后官网验证通过当天上架。<br>
+· 矩阵构架已预留：英文号与新号开通后直接在本页加账号区块，汇总同步累加。
 </div>
 
-<footer>RobiPaw · robipaw.com · 数据来源：抖音创作者中心</footer>
+<footer>RobiPaw · robipaw.com · 数据来源：抖音创作者中心 · 每天 20:00 更新</footer>
 </div>
 </body>
 </html>
