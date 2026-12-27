@@ -80,7 +80,7 @@
       const KEY_BEST = 'sx_merge2_best';
       const KEY_COINS = 'sx_merge2_coins';
       const KEY_SHOP = 'sx_merge2_shop_v1';
-      const KEY_SOUND = 'sx_merge2_sound_mode';
+      const KEY_SOUND = 'sx_merge2_sound_v2';
       const KEY_CAT_VOICE = 'robipaw_cat_voice';
 
       let bestScore = parseInt(STORE.get(KEY_BEST, '0'), 10) || 0;
@@ -168,8 +168,8 @@
       const canvas = document.getElementById('game-canvas');
       const ctx = canvas.getContext('2d');
       const VW = 420, VH = 746;
-      const BOX_L = 34, BOX_R = 386, BOX_T = 176, BOX_B = 636;
-      const DANGER_Y = BOX_T + 74;
+      const BOX_L = 34, BOX_R = 386, BOX_T = 186, BOX_B = 640;
+      const DANGER_Y = BOX_T + 72;
 
       let cssW = 390, cssH = 844, dpr = 1, viewScale = 1, offX = 0, offY = 0;
       function resizeCanvas() {
@@ -396,11 +396,12 @@
         if (state !== 'playing' || dropCooldown > 0 || shrinkMode) return;
         const r = itemRadius(currentItem);
         const cx = Math.max(BOX_L + r + 4, Math.min(BOX_R - r - 4, aimX));
+        const dropY = Math.max(BOX_T + 6, 146 + r * 1.05);
         balls.push({
           id: Math.random(),
           kind: currentItem.kind, // 'normal' | 'bubble' | 'magnet'
           tier: currentItem.kind === 'normal' ? currentItem.tier : -1,
-          x: cx, y: BOX_T + 14,
+          x: cx, y: dropY,
           vx: (Math.random() - 0.5) * 8, vy: 32,
           r, baseR: r,
           angle: 0, vAng: 0,
@@ -550,7 +551,7 @@
           dangerTimer = Math.max(0, dangerTimer - 0.8);
           shakesLeft++;
           activeCameo = { key: 'yuan', name: '🛡️ 原石铠', line: '护盾缓警报 + 抖纸箱+1！', timer: 3.8, maxTimer: 3.8 };
-          showToast('🛡️ 原石铠护盾来援：危险清零 + 抖纸箱 +1！', '#6366f1');
+          showToast('🛡️ 原石铠护盾来援：缓和警报 + 抖纸箱 +1！', '#6366f1');
           playMp3('fanfare', 0.68, 1.02);
         } else if (pick === 'jiang') {
           addCoins(3);
@@ -1211,40 +1212,40 @@
         }
 
         // 3. TOP GOAL HEADER: GIANT SCORE | OFFICIAL CUTE TWIN GOAL | NEXT BALL PREVIEW
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
         ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(14, 54, 134, 62, 16); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(14, 52, 134, 54, 15); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#9d174d'; ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(puddingTimer > 0 ? '🍮 2×得分中!' : '🏆 当前得分', 81, 68);
-        ctx.fillStyle = '#ea580c'; ctx.font = '900 28px ui-monospace, system-ui, sans-serif';
-        ctx.fillText(String(score), 81, 95);
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
-        ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(156, 54, 124, 62, 16); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#be185d'; ctx.font = '800 10px system-ui, sans-serif';
-        ctx.fillText('✨ 终极双猫王', 218, 67);
-        drawCatBall(ctx, 218, 93, 17, 10, false, tSec, 1, false);
+        ctx.fillText(puddingTimer > 0 ? '🍮 2×得分中!' : '🏆 当前得分', 81, 64);
+        ctx.fillStyle = '#ea580c'; ctx.font = '900 26px ui-monospace, system-ui, sans-serif';
+        ctx.fillText(String(score), 81, 88);
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(156, 52, 124, 54, 15); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#be185d'; ctx.font = '800 10px system-ui, sans-serif';
+        ctx.fillText('✨ 终极双猫王', 218, 63);
+        drawCatBall(ctx, 218, 87, 15, 10, false, tSec, 1, false);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
         ctx.strokeStyle = nextItem.kind === 'bubble' ? '#38bdf8' : (nextItem.kind === 'magnet' ? '#f59e0b' : '#f9a8d4');
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(288, 54, 118, 62, 16); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(288, 52, 118, 54, 15); ctx.fill(); ctx.stroke();
         ctx.fillStyle = nextItem.kind === 'bubble' ? '#0284c7' : (nextItem.kind === 'magnet' ? '#b45309' : '#9d174d');
         ctx.font = '800 10px system-ui, sans-serif';
         const nextLabel = nextItem.kind === 'bubble' ? '🫧 下颗泡泡球' : (nextItem.kind === 'magnet' ? '🧲 下颗磁吸球' : '🐾 下一颗');
-        ctx.fillText(nextLabel, 347, 67);
-        drawItemBall(ctx, 347, 94, 15, nextItem, tSec, 1);
+        ctx.fillText(nextLabel, 347, 63);
+        drawItemBall(ctx, 347, 88, 13.5, nextItem, tSec, 1);
 
-        // 4. COMPACT 11-TIER CUTE EVOLUTION CHAIN
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
-        ctx.beginPath(); ctx.roundRect(14, 122, VW - 28, 30, 13); ctx.fill();
+        // 4. COMPACT 11-TIER CUTE EVOLUTION CHAIN (clear gap above dropper!)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.beginPath(); ctx.roundRect(14, 110, VW - 28, 26, 12); ctx.fill();
         for (let i = 0; i < TIERS.length; i++) {
           const ex = 31 + i * 35.8;
-          const ey = 137;
+          const ey = 123;
           ctx.save();
           if (!unlockedTiers.has(i)) ctx.globalAlpha = 0.36;
-          drawCatBall(ctx, ex, ey, 10.5, i, false, tSec, 1, false);
+          drawCatBall(ctx, ex, ey, 9.5, i, false, tSec, 1, false);
           ctx.restore();
           if (i < TIERS.length - 1) {
             ctx.fillStyle = 'rgba(190, 24, 93, 0.34)'; ctx.font = '700 8px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -1295,17 +1296,18 @@
           ctx.restore();
         }
 
-        // Aiming Guide + Held Ball
+        // Aiming Guide + Held Ball (guaranteed clearance below evolution chain!)
         if (state === 'playing' && dropCooldown <= 0 && !shrinkMode) {
           const dropR = itemRadius(currentItem);
           const ax = Math.max(BOX_L + dropR + 4, Math.min(BOX_R - dropR - 4, aimX));
+          const dropY = Math.max(BOX_T + 6, 146 + dropR * 1.05);
           ctx.save();
           ctx.strokeStyle = currentItem.kind === 'bubble' ? 'rgba(56,189,248,0.45)' : (currentItem.kind === 'magnet' ? 'rgba(245,158,11,0.45)' : 'rgba(236,72,153,0.34)');
           ctx.lineWidth = 2; ctx.setLineDash([5, 6]);
-          ctx.beginPath(); ctx.moveTo(ax, BOX_T + 14); ctx.lineTo(ax, BOX_B - 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ax, dropY); ctx.lineTo(ax, BOX_B - 8); ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
-          drawItemBall(ctx, ax, BOX_T + 14, dropR, currentItem, tSec, 1);
+          drawItemBall(ctx, ax, dropY, dropR, currentItem, tSec, 1);
         }
 
         // 6. ALL BALLS ON BOARD
@@ -1376,23 +1378,24 @@
           ctx.restore();
         }
 
-        // 8. LIVE OVERTAKE BAR + 3 IN-RUN LIGHT SKILLS (ONLY IN GAMEPLAY CORNERS!)
+        // 8. LIVE OVERTAKE BAR + 3 IN-RUN LIGHT SKILLS (ONLY IN GAMEPLAY / PAUSE — NEVER BLEED INTO START OR SETTLEMENT!)
         const { rank, nextTarget } = getRankInfo(score);
-        ctx.fillStyle = shrinkMode ? '#db2777' : 'rgba(255, 255, 255, 0.90)';
-        ctx.strokeStyle = shrinkMode ? '#fef08a' : '#f9a8d4'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.roundRect(14, 648, VW - 28, 30, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = shrinkMode ? '#ffffff' : '#831843';
-        ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const rankTxt = shrinkMode
-          ? '🌸 小夏缩身已激活！点击场上任意挡路小球即可缩小（再点按钮取消）'
-          : (nextTarget ? `🏆 第${rank}名 · 差 ${nextTarget.score - score} 分超越 ${nextTarget.name}` : '👑 全服第 1 名！兄妹贴贴猫神！');
-        ctx.fillText(rankTxt, VW * 0.5, 663);
+        if (state === 'playing' || state === 'paused') {
+          ctx.fillStyle = shrinkMode ? '#db2777' : 'rgba(255, 255, 255, 0.90)';
+          ctx.strokeStyle = shrinkMode ? '#fef08a' : '#f9a8d4'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(14, 648, VW - 28, 30, 14); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = shrinkMode ? '#ffffff' : '#831843';
+          ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const rankTxt = shrinkMode
+            ? '🌸 小夏缩身已激活！点击场上任意挡路小球即可缩小（再点按钮取消）'
+            : (nextTarget ? `🏆 第${rank}名 · 差 ${nextTarget.score - score} 分超越 ${nextTarget.name}` : '👑 全服第 1 名！兄妹贴贴猫神！');
+          ctx.fillText(rankTxt, VW * 0.5, 663);
 
-        // 3 Light Skills Row (y=686..734)
-        const skW = 124, skH = 48, skGap = 10, skY = 686;
-        drawCanvasButton('btn_shake', 14, skY, skW, skH, `📦 抖纸箱 (${shakesLeft})`, shakesLeft > 0 ? '#f59e0b' : '#cbd5e1', shakesLeft > 0 ? '#ea580c' : '#94a3b8', '#ffffff', 12, triggerBoxShake, state !== 'playing');
-        drawCanvasButton('btn_swap', 14 + skW + skGap, skY, skW, skH, `🔄 换一颗 (${swapsLeft})`, swapsLeft > 0 ? '#a855f7' : '#cbd5e1', swapsLeft > 0 ? '#7c3aed' : '#94a3b8', '#ffffff', 12, triggerSwapBall, state !== 'playing');
-        drawCanvasButton('btn_shrink', 14 + (skW + skGap) * 2, skY, skW, skH, shrinkMode ? '🌸 点球缩小!' : `🌸 小夏缩身 (${shrinksLeft})`, shrinkMode ? '#db2777' : (shrinksLeft > 0 ? '#ec4899' : '#cbd5e1'), shrinkMode ? '#be185d' : (shrinksLeft > 0 ? '#db2777' : '#94a3b8'), '#ffffff', 12, toggleShrinkMode, state !== 'playing', shrinkMode ? '#fef08a' : null);
+          const skW = 124, skH = 48, skGap = 10, skY = 686;
+          drawCanvasButton('btn_shake', 14, skY, skW, skH, `📦 抖纸箱 (${shakesLeft})`, shakesLeft > 0 ? '#f59e0b' : '#cbd5e1', shakesLeft > 0 ? '#ea580c' : '#94a3b8', '#ffffff', 12, triggerBoxShake, state !== 'playing');
+          drawCanvasButton('btn_swap', 14 + skW + skGap, skY, skW, skH, `🔄 换一颗 (${swapsLeft})`, swapsLeft > 0 ? '#a855f7' : '#cbd5e1', swapsLeft > 0 ? '#7c3aed' : '#94a3b8', '#ffffff', 12, triggerSwapBall, state !== 'playing');
+          drawCanvasButton('btn_shrink', 14 + (skW + skGap) * 2, skY, skW, skH, shrinkMode ? '🌸 点球缩小!' : `🌸 小夏缩身 (${shrinksLeft})`, shrinkMode ? '#db2777' : (shrinksLeft > 0 ? '#ec4899' : '#cbd5e1'), shrinkMode ? '#be185d' : (shrinksLeft > 0 ? '#db2777' : '#94a3b8'), '#ffffff', 12, toggleShrinkMode, state !== 'playing', shrinkMode ? '#fef08a' : null);
+        }
 
         // 9. ULTRA-CLEAN CUTE-IP START / PAUSE / COMPLETE SETTLEMENT
         if (state === 'start') {
@@ -1431,16 +1434,25 @@
           ctx.fillText('贴贴暂歇中', VW * 0.5, 308);
           drawCanvasButton('btn_resume', 68, 366, VW - 136, 62, '▶ 继续贴贴', '#ec4899', '#db2777', '#ffffff', 21, togglePause);
         } else if (state === 'gameover') {
-          ctx.fillStyle = 'rgba(74, 29, 61, 0.52)';
+          ctx.fillStyle = 'rgba(74, 29, 61, 0.60)';
           ctx.fillRect(0, 48, VW, VH - 48);
 
-          ctx.fillStyle = 'rgba(255, 250, 252, 0.98)';
-          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.roundRect(14, 54, VW - 28, 682, 22); ctx.fill(); ctx.stroke();
+          // 100% solid opaque pastel-cream card sized cleanly to content (ZERO ghosting!)
+          const cardH = reviveUsed ? 560 : 616;
+          ctx.fillStyle = '#fffafc';
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.roundRect(14, 54, VW - 28, cardH, 22); ctx.fill(); ctx.stroke();
 
           const maxDef = TIERS[Math.min(TIERS.length - 1, maxTierReached)];
-          ctx.fillStyle = '#be185d'; ctx.font = '900 18px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(rank === 1 ? '👑 全服第 1 名！终极双猫王！' : `🐱 最高「${maxDef.name}」· 第 ${rank} 名`, VW * 0.5, 78);
+          const reachedKing = maxTierReached >= TIERS.length - 1;
+          let settleTitle = `🐱 最高 Lv.${maxDef.lv} ${maxDef.name} · 第 ${rank} 名`;
+          if (reachedKing) {
+            settleTitle = rank === 1 ? '👑 全服第 1 名！合出商夏双猫王！' : `✨ 合出商夏双猫王 · 第 ${rank} 名`;
+          } else if (rank === 1) {
+            settleTitle = `👑 全服第 1 名！最高 Lv.${maxDef.lv} ${maxDef.name}`;
+          }
+          ctx.fillStyle = '#be185d'; ctx.font = '900 17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(settleTitle, VW * 0.5, 78);
 
           const stats = [
             { v: String(score), l: `最高 ${bestScore}` },
@@ -1497,6 +1509,20 @@
           const halfW = (VW - 62) * 0.5;
           drawCanvasButton('btn_replay', 26, btnY, halfW, 46, '🔁 再贴一局', '#ec4899', '#db2777', '#ffffff', 15, startNewRun);
           drawCanvasButton('btn_poster', 36 + halfW, btnY, halfW, 46, '📸 存兄妹海报', '#3b82f6', '#2563eb', '#ffffff', 14, exportPoster);
+
+          // Cute compact evolution progress footer inside card (no empty void!)
+          const footY = btnY + 56;
+          ctx.fillStyle = '#fff1f2';
+          ctx.strokeStyle = '#fbcfe8'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(26, footY, VW - 52, 66, 14); ctx.fill(); ctx.stroke();
+          drawCircleImg(ctx, IMGS.twin, 60, footY + 33, 22, '#ffffff');
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(60, footY + 33, 22, 0, Math.PI * 2); ctx.stroke();
+          const nextEvo = maxTierReached < TIERS.length - 1 ? TIERS[maxTierReached + 1] : null;
+          ctx.fillStyle = '#831843'; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(`🐾 萌猫图鉴：已解锁 ${unlockedTiers.size} / ${TIERS.length} 种形态`, 92, footY + 23);
+          ctx.fillStyle = '#be185d'; ctx.font = '700 11px system-ui, sans-serif';
+          ctx.fillText(nextEvo ? `下一形态目标：Lv.${nextEvo.lv} ${nextEvo.name}，再来一局冲刺！` : '🎉 全图鉴达成！你是真正的商夏双猫王！', 92, footY + 44);
         }
 
         // GLOBAL TOP TOAST (Always drawn ABOVE Start/Pause/Settlement overlays!)
