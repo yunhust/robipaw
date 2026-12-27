@@ -89,7 +89,7 @@
 
       // Clean integer prices!
       const SHOP_DEF = [
-        { id: 'special', icon: '🫧', name: '功能球率', max: 5, prices: [15, 25, 40, 60, 85], valTxt: lv => `每${Math.max(4, 7 - lv)}颗` },
+        { id: 'special', icon: '🫧', name: '功能球率', max: 5, prices: [15, 25, 40, 60, 85], valTxt: lv => `每${Math.max(6, 11 - lv)}颗` },
         { id: 'shake',   icon: '📦', name: '抖箱次数', max: 4, prices: [15, 25, 40, 60],     valTxt: lv => `${2 + lv}次` },
         { id: 'shrink',  icon: '🌸', name: '缩身充能', max: 4, prices: [20, 35, 55, 80],     valTxt: lv => `${1 + lv}次` },
         { id: 'mult',    icon: '✨', name: '得分加成', max: 5, prices: [20, 35, 55, 80, 110], valTxt: lv => `×${(1 + lv * 0.15).toFixed(2)}` }
@@ -168,8 +168,8 @@
       const canvas = document.getElementById('game-canvas');
       const ctx = canvas.getContext('2d');
       const VW = 420, VH = 746;
-      const BOX_L = 22, BOX_R = 398, BOX_T = 166, BOX_B = 640;
-      const DANGER_Y = BOX_T + 50;
+      const BOX_L = 34, BOX_R = 386, BOX_T = 176, BOX_B = 636;
+      const DANGER_Y = BOX_T + 74;
 
       let cssW = 390, cssH = 844, dpr = 1, viewScale = 1, offX = 0, offY = 0;
       function resizeCanvas() {
@@ -194,17 +194,17 @@
       // 4. 11 CUTE IP EVOLUTION TIERS + TOP 8 LEADERBOARD (WITH 原石铠 & 讲解石!)
       // ============================================================
       const TIERS = [
-        { lv: 1,  name: '鱼干幼喵',   r: 15, col: '#e0f2fe', rim: '#38bdf8', ear: '#7dd3fc', acc: 'fish',    pts: 5    },
-        { lv: 2,  name: '毛线团喵',   r: 20, col: '#fce7f3', rim: '#f472b6', ear: '#f9a8d4', acc: 'yarn',    pts: 12   },
-        { lv: 3,  name: '罐头萌喵',   r: 25, col: '#fef3c7', rim: '#f59e0b', ear: '#fcd34d', acc: 'can',     pts: 24   },
-        { lv: 4,  name: '曲奇饼喵',   r: 30, col: '#ffedd5', rim: '#fb923c', ear: '#fdba74', acc: 'cookie',  pts: 42   },
-        { lv: 5,  name: '布丁甜喵',   r: 35, col: '#fef9c3', rim: '#eab308', ear: '#ca8a04', acc: 'pudding', pts: 68   },
-        { lv: 6,  name: '团团蓝猫',   r: 41, col: '#ede9fe', rim: '#a78bfa', ear: '#8b5cf6', acc: 'tuan',    pts: 105  },
-        { lv: 7,  name: '橘座大橘',   r: 47, col: '#fed7aa', rim: '#f97316', ear: '#ea580c', acc: 'tabby',   pts: 160  },
-        { lv: 8,  name: '🌸 小夏球',  r: 53, col: '#fff1f2', rim: '#ec4899', ear: '#27272a', acc: 'xia_ip',  pts: 240  },
-        { lv: 9,  name: '🧣 小商球',  r: 60, col: '#fffbeb', rim: '#f59e0b', ear: '#27272a', acc: 'shang_ip',pts: 360  },
-        { lv: 10, name: '👑 兄妹贴贴', r: 67, col: '#fefce8', rim: '#d97706', ear: '#f59e0b', acc: 'duo_ip',  pts: 540  },
-        { lv: 11, name: '✨ 商夏双猫王', r: 74, col: '#fdf2f8', rim: '#db2777', ear: '#ec4899', acc: 'king_ip', pts: 1000 }
+        { lv: 1,  name: '鱼干幼喵',   r: 18, col: '#e0f2fe', rim: '#38bdf8', ear: '#7dd3fc', acc: 'fish',    pts: 5    },
+        { lv: 2,  name: '毛线团喵',   r: 24, col: '#fce7f3', rim: '#f472b6', ear: '#f9a8d4', acc: 'yarn',    pts: 12   },
+        { lv: 3,  name: '罐头萌喵',   r: 30, col: '#fef3c7', rim: '#f59e0b', ear: '#fcd34d', acc: 'can',     pts: 24   },
+        { lv: 4,  name: '曲奇饼喵',   r: 36, col: '#ffedd5', rim: '#fb923c', ear: '#fdba74', acc: 'cookie',  pts: 42   },
+        { lv: 5,  name: '布丁甜喵',   r: 42, col: '#fef9c3', rim: '#eab308', ear: '#ca8a04', acc: 'pudding', pts: 68   },
+        { lv: 6,  name: '团团蓝猫',   r: 48, col: '#ede9fe', rim: '#a78bfa', ear: '#8b5cf6', acc: 'tuan',    pts: 105  },
+        { lv: 7,  name: '橘座大橘',   r: 54, col: '#fed7aa', rim: '#f97316', ear: '#ea580c', acc: 'tabby',   pts: 160  },
+        { lv: 8,  name: '🌸 小夏球',  r: 60, col: '#fff1f2', rim: '#ec4899', ear: '#27272a', acc: 'xia_ip',  pts: 240  },
+        { lv: 9,  name: '🧣 小商球',  r: 67, col: '#fffbeb', rim: '#f59e0b', ear: '#27272a', acc: 'shang_ip',pts: 360  },
+        { lv: 10, name: '👑 兄妹贴贴', r: 74, col: '#fefce8', rim: '#d97706', ear: '#f59e0b', acc: 'duo_ip',  pts: 540  },
+        { lv: 11, name: '✨ 商夏双猫王', r: 81, col: '#fdf2f8', rim: '#db2777', ear: '#ec4899', acc: 'king_ip', pts: 1000 }
       ];
 
       const NPC_BOARD = [
@@ -266,7 +266,7 @@
       let toast = null;
       let hitRects = [];
       let kingCelebration = 0;
-      let nextNpcTimer = 16;
+      let nextNpcTimer = 18;
       let npcQueueIdx = 0;
       let activeCameo = null; // { key, name, line, timer, maxTimer }
 
@@ -303,17 +303,20 @@
       }
 
       function rollNormalTier(excludeTier) {
-        const maxRoll = Math.min(4, 2 + Math.floor(maxTierReached / 3));
-        let t = Math.floor(Math.random() * (maxRoll + 1));
-        if (excludeTier !== undefined && maxRoll > 0 && t === excludeTier) {
-          t = (t + 1 + Math.floor(Math.random() * maxRoll)) % (maxRoll + 1);
+        // Gradually raise drop sizes after 20/40 drops so 3-5 min runs naturally hit tense climax!
+        const minRoll = dropsCount >= 40 ? 2 : (dropsCount >= 22 ? 1 : 0);
+        const maxRoll = Math.min(5, (dropsCount >= 32 ? 4 : 3) + (maxTierReached >= 6 ? 1 : 0));
+        const span = Math.max(1, maxRoll - minRoll + 1);
+        let t = minRoll + Math.floor(Math.random() * span);
+        if (excludeTier !== undefined && span > 1 && t === excludeTier) {
+          t = minRoll + ((t - minRoll + 1 + Math.floor(Math.random() * (span - 1))) % span);
         }
         return t;
       }
 
       function makeNextItem(upcomingDropNumber) {
-        const every = Math.max(4, 7 - (shopState.special || 0));
-        // Guarantee players see 炸毛泡泡球 on drop #4 and 小鱼干磁吸球 on drop #7!
+        const every = Math.max(6, 11 - (shopState.special || 0));
+        // Guarantee players experience 炸毛泡泡球 on drop #4 and 小鱼干磁吸球 on drop #7!
         if (upcomingDropNumber === 4) {
           specialFlip = 1;
           return { kind: 'bubble', tier: -1 };
@@ -330,8 +333,8 @@
       }
 
       function itemRadius(it) {
-        if (it.kind === 'bubble') return 23;
-        if (it.kind === 'magnet') return 24;
+        if (it.kind === 'bubble') return 26;
+        if (it.kind === 'magnet') return 27;
         return TIERS[Math.max(0, Math.min(TIERS.length - 1, it.tier))].r;
       }
 
@@ -544,9 +547,9 @@
         const pick = order[npcQueueIdx % order.length];
         npcQueueIdx++;
         if (pick === 'yuan') {
-          dangerTimer = 0;
+          dangerTimer = Math.max(0, dangerTimer - 0.8);
           shakesLeft++;
-          activeCameo = { key: 'yuan', name: '🛡️ 原石铠', line: '护盾开启！警报清零 + 抖纸箱+1！', timer: 3.8, maxTimer: 3.8 };
+          activeCameo = { key: 'yuan', name: '🛡️ 原石铠', line: '护盾缓警报 + 抖纸箱+1！', timer: 3.8, maxTimer: 3.8 };
           showToast('🛡️ 原石铠护盾来援：危险清零 + 抖纸箱 +1！', '#6366f1');
           playMp3('fanfare', 0.68, 1.02);
         } else if (pick === 'jiang') {
@@ -608,7 +611,7 @@
           nextNpcTimer -= dt;
           if (nextNpcTimer <= 0) {
             triggerNpcCameo();
-            nextNpcTimer = 20 + Math.random() * 6;
+            nextNpcTimer = 28 + Math.random() * 8;
           }
         }
 
@@ -814,19 +817,19 @@
         let inDanger = false;
         for (const b of balls) {
           const topY = b.y - b.r;
-          b.nervous = (b.age > 0.75 && topY < DANGER_Y + 42);
-          if (b.age > 1.25 && topY < DANGER_Y) inDanger = true;
+          b.nervous = (b.age > 0.65 && topY < DANGER_Y + 42);
+          if (b.age > 0.85 && topY < DANGER_Y) inDanger = true;
         }
         if (inDanger) {
           dangerTimer += dt;
-          if (dangerTimer >= 2.2) {
+          if (dangerTimer >= 1.8) {
             shrinkMode = false;
             state = 'gameover';
             playMp3('hurt', 0.75, 1.0);
             syncBgm();
           }
         } else {
-          dangerTimer = Math.max(0, dangerTimer - dt * 2.2);
+          dangerTimer = Math.max(0, dangerTimer - dt * 1.1);
         }
       }
 
@@ -1277,7 +1280,7 @@
         ctx.setLineDash([]);
         if (dangerTimer > 0) {
           ctx.fillStyle = '#ef4444'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'right';
-          ctx.fillText(`⚠️ 危险！${Math.max(0.1, 2.2 - dangerTimer).toFixed(1)}s`, BOX_R - 12, DANGER_Y - 8);
+          ctx.fillText(`⚠️ 危险！${Math.max(0.1, 1.8 - dangerTimer).toFixed(1)}s`, BOX_R - 12, DANGER_Y - 8);
         }
         ctx.restore();
 
